@@ -40,6 +40,7 @@ import androidx.annotation.Nullable;
 import com.android.internal.util.ArrayUtils;
 
 import java.io.PrintWriter;
+import java.lang.reflect.Method;
 import java.util.Objects;
 
 /**
@@ -242,9 +243,9 @@ public class Task {
 
     public Rect appBounds;
 
-    // Last snapshot data, only used for recent tasks
-    public ActivityManager.RecentTaskInfo.PersistedTaskSnapshotData lastSnapshotData =
-            new ActivityManager.RecentTaskInfo.PersistedTaskSnapshotData();
+    // Last snapshot data, only used for recent tasks. The class is accessed reflectively
+    // because it is missing from some Android 15 based frameworks (e.g. LineageOS).
+    public Object lastSnapshotData = createLastSnapshotData();
 
     public Task() {
         // Do nothing
@@ -276,7 +277,7 @@ public class Task {
     public Task(Task other) {
         this(other.key, other.colorPrimary, other.colorBackground, other.isDockable,
                 other.isLocked, other.taskDescription, other.topActivity);
-        lastSnapshotData.set(other.lastSnapshotData);
+        copyLastSnapshotData(other.lastSnapshotData);
         positionInParent = other.positionInParent;
         appBounds = other.appBounds;
     }
@@ -307,7 +308,10 @@ public class Task {
     }
 
     public void setLastSnapshotData(ActivityManager.RecentTaskInfo rawTask) {
-        lastSnapshotData.set(rawTask.lastSnapshotData);
+        if (lastSnapshotData == null) {
+            return;
+        }
+        copyLastSnapshotData(readField(rawTask, "lastSnapshotData"));
     }
 
     public TaskKey getKey() {
@@ -318,19 +322,59 @@ public class Task {
      * Returns the visible width to height ratio. Returns 0f if snapshot data is not available.
      */
     public float getVisibleThumbnailRatio(boolean clipInsets) {
-        if (lastSnapshotData.taskSize == null || lastSnapshotData.contentInsets == null) {
+        Object data = lastSnapshotData;
+        if (data == null) {
+            return 0f;
+        }
+        Point taskSize = (Point) readField(data, "taskSize");
+        Rect contentInsets = (Rect) readField(data, "contentInsets");
+        if (taskSize == null || contentInsets == null) {
             return 0f;
         }
 
-        float availableWidth = lastSnapshotData.taskSize.x;
-        float availableHeight = lastSnapshotData.taskSize.y;
+        float availableWidth = taskSize.x;
+        float availableHeight = taskSize.y;
         if (clipInsets) {
-            availableWidth -=
-                    (lastSnapshotData.contentInsets.left + lastSnapshotData.contentInsets.right);
-            availableHeight -=
-                    (lastSnapshotData.contentInsets.top + lastSnapshotData.contentInsets.bottom);
+            availableWidth -= (contentInsets.left + contentInsets.right);
+            availableHeight -= (contentInsets.top + contentInsets.bottom);
         }
         return availableWidth / availableHeight;
+    }
+
+    private static Object createLastSnapshotData() {
+        try {
+            return Class.forName(
+                            "android.app.ActivityManager$RecentTaskInfo$PersistedTaskSnapshotData")
+                    .getDeclaredConstructor()
+                    .newInstance();
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    private void copyLastSnapshotData(Object other) {
+        if (lastSnapshotData == null || other == null) {
+            return;
+        }
+        try {
+            for (Method method : lastSnapshotData.getClass().getMethods()) {
+                if (method.getName().equals("set")
+                        && method.getParameterCount() == 1
+                        && method.getParameterTypes()[0].isAssignableFrom(other.getClass())) {
+                    method.invoke(lastSnapshotData, other);
+                    return;
+                }
+            }
+        } catch (Throwable e) {
+        }
+    }
+
+    private static Object readField(Object target, String name) {
+        try {
+            return target.getClass().getField(name).get(target);
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     @Override
