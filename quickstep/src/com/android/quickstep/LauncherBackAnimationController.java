@@ -36,6 +36,8 @@ import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.Handler;
+import android.os.IBinder;
+import android.os.Parcel;
 import android.os.RemoteException;
 import android.util.Log;
 import android.util.Pair;
@@ -159,6 +161,10 @@ public class LauncherBackAnimationController {
     }
 
     private static class OnBackInvokedCallbackStub extends IOnBackInvokedCallback.Stub {
+
+        private static final int TRANSACTION_SET_HANDOFF_HANDLER =
+                IBinder.FIRST_CALL_TRANSACTION + 5;
+
         private Handler mHandler;
         private BackProgressAnimator mProgressAnimator;
         private final Interpolator mProgressInterpolator;
@@ -175,6 +181,19 @@ public class LauncherBackAnimationController {
             mProgressAnimator = progressAnimator;
             mProgressInterpolator = progressInterpolator;
             mControllerRef = new WeakReference<>(controller);
+        }
+
+        @Override
+        public boolean onTransact(int code, Parcel data, Parcel reply, int flags)
+                throws RemoteException {
+            if (code == TRANSACTION_SET_HANDOFF_HANDLER) {
+                // Android 15 QPR2 frameworks (e.g. LineageOS 22.2) added setHandoffHandler
+                // after this launcher's compile-time framework jar; read and ignore the
+                // handler binder to avoid an AbstractMethodError crash on the binder thread.
+                data.readStrongBinder();
+                return true;
+            }
+            return super.onTransact(code, data, reply, flags);
         }
 
         @Override
