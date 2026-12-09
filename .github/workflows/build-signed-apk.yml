@@ -1,0 +1,44 @@
+name: Build signed APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lawnchair-15-beta3
+
+jobs:
+  build-signed-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Write signing info
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD" > keystore.properties
+            printf 'keyAlias=%s\n' "$KEY_ALIAS" >> keystore.properties
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> keystore.properties
+            printf 'storeFile=%s/key.jks\n' "$GITHUB_WORKSPACE" >> keystore.properties
+            printf '%s' "$KEYSTORE" | base64 --decode > "$GITHUB_WORKSPACE/key.jks"
+          else
+            echo "No KEYSTORE secret set - APK will be signed with the debug key"
+          fi
+      - name: Build release APK
+        run: ./gradlew assembleLawnWithQuickstepGithubRelease
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: lawnchair-15-beta3-signed-apk
+          path: build/outputs/apk/**/*.apk
+          if-no-files-found: error
