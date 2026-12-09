@@ -59,6 +59,8 @@ import java.util.HashMap;
 
 public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAnimationListener {
     private static final String TAG = "TaskAnimationManager";
+    private static final String GESTURE_DIAG_TAG = "LC-Gesture";
+    private static final long RECENTS_ANIMATION_START_TIMEOUT_MS = 5000L;
     public static final boolean ENABLE_SHELL_TRANSITIONS = true;
     public static final boolean SHELL_TRANSITIONS_ROTATION = ENABLE_SHELL_TRANSITIONS
             && SystemProperties.getBoolean("persist.wm.debug.shell_transit_rotate", false);
@@ -118,6 +120,10 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
         // events for this new gesture so that this new gesture does not interfere with the
         // previously-requested recents animation. Otherwise, clean up mShouldIgnoreMotionEvents.
         // NOTE: this can lead to misleading logs
+        if (mRecentsAnimationStartPending) {
+            Log.i(GESTURE_DIAG_TAG, "notifyNewGestureStart: previous recents animation start is "
+                    + "still pending, ignoring motion events for this gesture until it resolves");
+        }
         mShouldIgnoreMotionEvents = mRecentsAnimationStartPending;
     }
 
@@ -155,6 +161,14 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
         RecentsAnimationCallbacks newCallbacks = new RecentsAnimationCallbacks(
                 SystemUiProxy.INSTANCE.get(mCtx), containerInterface.allowMinimizeSplitScreen());
         mCallbacks = newCallbacks;
+        final Runnable recentsAnimationStartTimeoutCallback = () -> {
+            if (!mRecentsAnimationStartPending) return;
+            mRecentsAnimationStartPending = false;
+            Log.wtf(GESTURE_DIAG_TAG, "recents animation start timed out after "
+                    + RECENTS_ANIMATION_START_TIMEOUT_MS
+                    + "ms, clearing pending flag and cleaning up the dispatched animation");
+            cleanUpRecentsAnimation(newCallbacks);
+        };
         mCallbacks.addListener(new RecentsAnimationCallbacks.RecentsAnimationListener() {
             @Override
             public void onRecentsAnimationStart(RecentsAnimationController controller,
@@ -164,6 +178,9 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
                             "TaskAnimationManager.startRecentsAnimation(onRecentsAnimationStart): ")
                             .append("Setting mRecentsAnimationStartPending = false"));
                     mRecentsAnimationStartPending = false;
+                    MAIN_EXECUTOR.getHandler().removeCallbacks(
+                            recentsAnimationStartTimeoutCallback);
+                    Log.i(GESTURE_DIAG_TAG, "onRecentsAnimationStart arrived, pending flag cleared");
                 }
                 if (mCallbacks == null) {
                     // It's possible for the recents animation to have finished and be cleaned up
@@ -211,6 +228,10 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
                             .append("(onRecentsAnimationCanceled): ")
                             .append("Setting mRecentsAnimationStartPending = false"));
                     mRecentsAnimationStartPending = false;
+                    MAIN_EXECUTOR.getHandler().removeCallbacks(
+                            recentsAnimationStartTimeoutCallback);
+                    Log.i(GESTURE_DIAG_TAG,
+                            "onRecentsAnimationCanceled arrived, pending flag cleared");
                 }
                 cleanUpRecentsAnimation(newCallbacks);
             }
@@ -223,6 +244,10 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
                             .append("(onRecentsAnimationFinished): ")
                             .append("Setting mRecentsAnimationStartPending = false"));
                     mRecentsAnimationStartPending = false;
+                    MAIN_EXECUTOR.getHandler().removeCallbacks(
+                            recentsAnimationStartTimeoutCallback);
+                    Log.i(GESTURE_DIAG_TAG,
+                            "onRecentsAnimationFinished arrived, pending flag cleared");
                 }
                 cleanUpRecentsAnimation(newCallbacks);
             }
@@ -336,7 +361,13 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
                     .startRecentsActivity(intent, options, mCallbacks);
             if (!mRecentsAnimationStartPending) {
                 Log.e(TAG, "Failed to dispatch startRecentsActivity");
+            } else {
+                MAIN_EXECUTOR.getHandler().postDelayed(
+                        recentsAnimationStartTimeoutCallback,
+                        RECENTS_ANIMATION_START_TIMEOUT_MS);
             }
+            Log.i(GESTURE_DIAG_TAG, "startRecentsAnimation (shell path) dispatched, "
+                    + "mRecentsAnimationStartPending=" + mRecentsAnimationStartPending);
             if (enableHandleDelayedGestureCallbacks()) {
                 ActiveGestureLog.INSTANCE.addLog(new ActiveGestureLog.CompoundString(
                         "TaskAnimationManager.startRecentsAnimation(shell transition path): ")

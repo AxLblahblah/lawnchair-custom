@@ -860,6 +860,10 @@ public class TouchInteractionService extends Service {
                     .append(!isUserUnlocked
                             ? "user is locked"
                             : "using 3-button nav and event is not a trackpad event"));
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                Log.i("LC-Gesture", "onInputEvent: dropped DOWN, "
+                        + (!isUserUnlocked ? "user is locked" : "button nav mode"));
+            }
             return;
         }
 
@@ -875,6 +879,8 @@ public class TouchInteractionService extends Service {
             }
             if (mTaskAnimationManager.shouldIgnoreMotionEvents()) {
                 if (action == ACTION_DOWN || isHoverActionWithoutConsumer) {
+                    Log.i("LC-Gesture", "onInputEvent: ignoring gesture, previous recents "
+                            + "animation start still pending (timeout recovery should clear it)");
                     ActiveGestureLog.INSTANCE.addLog(
                             new CompoundString("TIS.onMotionEvent: A new gesture has been ")
                                     .append("started, but a previously-requested recents ")
@@ -935,6 +941,12 @@ public class TouchInteractionService extends Service {
                         InputConsumer.NO_OP, mInputMonitorCompat);
             } else {
                 mUncheckedConsumer = InputConsumer.NO_OP;
+            }
+            if (action == ACTION_DOWN) {
+                Log.i("LC-Gesture", "onInputEvent: DOWN, inSwipeUpRegion="
+                        + mRotationTouchHelper.isInSwipeUpTouchRegion(event)
+                        + ", oneHanded=" + isOneHandedModeActive
+                        + ", consumer=" + mUncheckedConsumer.getClass().getSimpleName());
             }
         } else {
             // Other events
