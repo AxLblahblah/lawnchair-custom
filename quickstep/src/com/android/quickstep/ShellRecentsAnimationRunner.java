@@ -24,6 +24,7 @@ import android.view.RemoteAnimationTarget;
 import android.window.TaskSnapshot;
 
 import com.android.systemui.shared.recents.model.ThumbnailData;
+import com.android.systemui.shared.system.RecentsAnimationListener;
 import com.android.wm.shell.recents.IRecentsAnimationController;
 import com.android.wm.shell.recents.IRecentsAnimationRunner;
 
