@@ -218,7 +218,7 @@ class SystemUiProxy @Inject constructor(@ApplicationContext private val context:
         }
     }
 
-    private fun startInitialAndroid16RecentsTransition(
+    private fun startInitialRecentsTransition(
         recentTasks: IRecentTasks,
         pendingIntent: PendingIntent,
         intent: Intent?,
@@ -1304,13 +1304,16 @@ class SystemUiProxy @Inject constructor(@ApplicationContext private val context:
         displayId: Int,
     ): Boolean {
         executeWithErrorLog({ "Error starting recents via shell" }) {
-            if (usesAOSPBaklavaInitialRecentsTransitionAidl()) {
+            if (usesInitialRecentsTransitionAidl()) {
                 if (wct != null) {
-                    Log.w("LC-SystemUiProxy", "Android 16 initial does not support WCT-backed recents transitions")
-                    return false
+                    if (Build.VERSION.SDK_INT > Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                        Log.w("LC-SystemUiProxy", "Android 16 initial does not support WCT-backed recents transitions")
+                        return false
+                    }
+                    Log.w("LC-SystemUiProxy", "Dropping WCT for recents transition on Android 15")
                 }
                 val recentTasks = recentTasks ?: return false
-                return startInitialAndroid16RecentsTransition(
+                return startInitialRecentsTransition(
                     recentTasks,
                     getRecentsPendingIntent(displayId),
                     intent,
@@ -1351,6 +1354,38 @@ class SystemUiProxy @Inject constructor(@ApplicationContext private val context:
             reply: Parcel?,
             flags: Int,
         ): Boolean {
+            if (usesAndroid15RecentsRunnerAidl()
+                    && code == LC_TRANSACTION_onAnimationStart_Android15) {
+                // LC-Note: Android 15 onAnimationStart has no trailing TransitionInfo
+                data.enforceInterface(IRecentsAnimationRunner.DESCRIPTOR)
+                val controller = IRecentsAnimationController.Stub.asInterface(
+                    data.readStrongBinder())
+                val apps = data.createTypedArray(RemoteAnimationTarget.CREATOR)
+                val wallpapers = data.createTypedArray(RemoteAnimationTarget.CREATOR)
+                val homeContentInsets = data.readTypedObject(Rect.CREATOR)
+                val minimizedHomeBounds = data.readTypedObject(Rect.CREATOR)
+                val extras = data.readTypedObject(Bundle.CREATOR)
+                data.enforceNoDataAvail()
+                onAnimationStart(
+                    controller,
+                    apps,
+                    wallpapers,
+                    homeContentInsets,
+                    minimizedHomeBounds,
+                    extras,
+                    null,
+                )
+                return true
+            }
+            if (usesAndroid15RecentsRunnerAidl()
+                    && code == LC_TRANSACTION_onTasksAppeared_Android15) {
+                // LC-Note: Android 15 onTasksAppeared has no trailing TransitionInfo
+                data.enforceInterface(IRecentsAnimationRunner.DESCRIPTOR)
+                val apps = data.createTypedArray(RemoteAnimationTarget.CREATOR)
+                data.enforceNoDataAvail()
+                onTasksAppeared(apps, null)
+                return true
+            }
             if (usesNothingOs4BaklavaInitialRecentsTransitionAidl()
                     && code == LC_TRANSACTION_onAnimationStartWithSurfaceTransaction) {
                 // LC-Note: What even the fuck this is (this handles a Nothing OS 4 binder transaction)
@@ -1499,17 +1534,33 @@ class SystemUiProxy @Inject constructor(@ApplicationContext private val context:
         private const val LC_TRANSACTION_onAnimationStartWithSurfaceTransaction =
             IBinder.FIRST_CALL_TRANSACTION + 4
 
-        /** LC-Note: Should use AOSP 16.0 recents transition AIDL? */
-        private fun usesAOSPBaklavaInitialRecentsTransitionAidl(): Boolean {
-            return Build.VERSION.SDK_INT == Build.VERSION_CODES.BAKLAVA
-                    && isAndroidBaklavaInitial
+        /** LC-Note: Should use the 5-parameter startRecentsTransition shape (Android 15 and
+         *  Android 16.0 initial)? */
+        private fun usesInitialRecentsTransitionAidl(): Boolean {
+            return Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM
+                    || (Build.VERSION.SDK_INT == Build.VERSION_CODES.BAKLAVA
+                    && isAndroidBaklavaInitial)
         }
 
         /** LC-Note: Should use Nothing OS 16.0 recents transition AIDL? */
         private fun usesNothingOs4BaklavaInitialRecentsTransitionAidl(): Boolean {
-            return usesAOSPBaklavaInitialRecentsTransitionAidl()
+            return Build.VERSION.SDK_INT == Build.VERSION_CODES.BAKLAVA
+                    && isAndroidBaklavaInitial
                     && isNothingOs
         }
+
+        /** LC-Note: Android 15 runner callbacks lack the trailing TransitionInfo of Android 16 */
+        private fun usesAndroid15RecentsRunnerAidl(): Boolean {
+            return Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM
+        }
+
+        /** LC-Note: Android 15 IRecentsAnimationRunner binder codes */
+        private const val LC_TRANSACTION_onAnimationStart_Android15 =
+            IBinder.FIRST_CALL_TRANSACTION + 1
+
+        /** LC-Note: Android 15 IRecentsAnimationRunner binder codes */
+        private const val LC_TRANSACTION_onTasksAppeared_Android15 =
+            IBinder.FIRST_CALL_TRANSACTION + 2
 
         @JvmField val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getSystemUiProxy)
 
