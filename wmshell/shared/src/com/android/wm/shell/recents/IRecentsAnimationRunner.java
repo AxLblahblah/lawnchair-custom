@@ -45,9 +45,11 @@ public interface IRecentsAnimationRunner extends IInterface {
         private static final String DESCRIPTOR =
                 "com.android.wm.shell.recents.IRecentsAnimationRunner";
 
-        static final int TRANSACTION_onAnimationCanceled = (IBinder.FIRST_CALL_TRANSACTION + 0);
-        static final int TRANSACTION_onAnimationStart = (IBinder.FIRST_CALL_TRANSACTION + 1);
-        static final int TRANSACTION_onTasksAppeared = (IBinder.FIRST_CALL_TRANSACTION + 2);
+        // LineageOS 22.2 QPR2 builds an extra leading method into this interface, shifting the
+        // AOSP codes 0/1/2 up by one.
+        static final int TRANSACTION_onAnimationCanceled = (IBinder.FIRST_CALL_TRANSACTION + 1);
+        static final int TRANSACTION_onAnimationStart = (IBinder.FIRST_CALL_TRANSACTION + 2);
+        static final int TRANSACTION_onTasksAppeared = (IBinder.FIRST_CALL_TRANSACTION + 3);
 
         public Stub() {
             this.attachInterface(this, DESCRIPTOR);
@@ -98,7 +100,7 @@ public interface IRecentsAnimationRunner extends IInterface {
                     Rect _arg4;
                     _arg4 = data.readTypedObject(Rect.CREATOR);
                     Bundle _arg5;
-                    _arg5 = data.readBundle();
+                    _arg5 = data.readTypedObject(Bundle.CREATOR);
                     this.onAnimationStart(_arg0, _arg1, _arg2, _arg3, _arg4, _arg5);
                     return true;
                 }

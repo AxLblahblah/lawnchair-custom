@@ -108,9 +108,7 @@ public interface IRecentsAnimationController extends IInterface {
                     _arg0 = data.readInt();
                     PictureInPictureSurfaceTransaction _arg1;
                     _arg1 = data.readTypedObject(PictureInPictureSurfaceTransaction.CREATOR);
-                    SurfaceControl _arg2;
-                    _arg2 = data.readTypedObject(SurfaceControl.CREATOR);
-                    this.setFinishTaskTransaction(_arg0, _arg1, _arg2);
+                    this.setFinishTaskTransaction(_arg0, _arg1, null);
                     reply.writeNoException();
                     break;
                 }
@@ -208,7 +206,6 @@ public interface IRecentsAnimationController extends IInterface {
                     _data.writeInterfaceToken(DESCRIPTOR);
                     _data.writeInt(taskId);
                     _data.writeTypedObject(finishTransaction, 0);
-                    _data.writeTypedObject(overlay, 0);
                     mRemote.transact(Stub.TRANSACTION_setFinishTaskTransaction, _data, _reply, 0);
                     _reply.readException();
                 } finally {

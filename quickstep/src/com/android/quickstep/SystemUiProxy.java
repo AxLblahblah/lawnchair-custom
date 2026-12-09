@@ -1668,7 +1668,9 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
             data.writeStrongInterface(mContext.getIApplicationThread());
             data.writeStrongBinder(runner);
             mRecentTasks.asBinder().transact(
-                    5 /* startRecentsTransition */, data, null, Binder.FLAG_ONEWAY);
+                    6 /* startRecentsTransition; LineageOS 22.2 QPR2 builds an extra leading
+                       method into IRecentTasks, shifting the AOSP code 5 to 6 */, data, null,
+                    Binder.FLAG_ONEWAY);
             Log.i(TAG, "startRecentsTransition dispatched (shell runner)");
             return true;
         } catch (Throwable t) {
