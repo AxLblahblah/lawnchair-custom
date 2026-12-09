@@ -70,6 +70,7 @@ import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.RemoteException;
 import android.os.SystemClock;
 import android.os.Trace;
 import android.util.ArraySet;
@@ -165,6 +166,30 @@ public class TouchInteractionService extends Service {
     private static final ConstantItem<Boolean> HAS_ENABLED_QUICKSTEP_ONCE = backedUpItem(
             "launcher.has_enabled_quickstep_once", true, EncryptionType.ENCRYPTED);
 
+    private static final String DESCRIPTOR_SYSUI_PROXY =
+            "com.android.systemui.shared.recents.ISystemUiProxy";
+    private static final String DESCRIPTOR_PIP = "com.android.wm.shell.common.pip.IPip";
+    private static final String DESCRIPTOR_BUBBLES = "com.android.wm.shell.bubbles.IBubbles";
+    private static final String DESCRIPTOR_SPLIT_SCREEN =
+            "com.android.wm.shell.splitscreen.ISplitScreen";
+    private static final String DESCRIPTOR_ONE_HANDED = "com.android.wm.shell.onehanded.IOneHanded";
+    private static final String DESCRIPTOR_SHELL_TRANSITIONS =
+            "com.android.wm.shell.shared.IShellTransitions";
+    private static final String DESCRIPTOR_STARTING_WINDOW =
+            "com.android.wm.shell.startingsurface.IStartingWindow";
+    private static final String DESCRIPTOR_UNLOCK_ANIMATION_CONTROLLER =
+            "com.android.systemui.shared.system.smartspace.ISysuiUnlockAnimationController";
+    private static final String DESCRIPTOR_RECENT_TASKS =
+            "com.android.wm.shell.recents.IRecentTasks";
+    private static final String DESCRIPTOR_BACK_ANIMATION =
+            "com.android.wm.shell.back.IBackAnimation";
+    private static final String DESCRIPTOR_DESKTOP_MODE =
+            "com.android.wm.shell.desktopmode.IDesktopMode";
+    private static final String DESCRIPTOR_UNFOLD_FORWARDER =
+            "com.android.systemui.unfold.systemui.IUnfoldAnimationForwarder";
+    private static final String DESCRIPTOR_DRAG_AND_DROP =
+            "com.android.wm.shell.draganddrop.IDragAndDrop";
+
     private final TISBinder mTISBinder = new TISBinder(this);
 
     /**
@@ -183,30 +208,43 @@ public class TouchInteractionService extends Service {
         @BinderThread
         public void onInitialize(Bundle bundle) {
             ISystemUiProxy proxy = ISystemUiProxy.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SYSUI_PROXY));
-            IPip pip = IPip.Stub.asInterface(bundle.getBinder(KEY_EXTRA_SHELL_PIP));
-            IBubbles bubbles = IBubbles.Stub.asInterface(bundle.getBinder(KEY_EXTRA_SHELL_BUBBLES));
-            ISplitScreen splitscreen = ISplitScreen.Stub.asInterface(bundle.getBinder(
-                    KEY_EXTRA_SHELL_SPLIT_SCREEN));
+                    getBinder(bundle, KEY_EXTRA_SYSUI_PROXY, DESCRIPTOR_SYSUI_PROXY));
+            IPip pip = IPip.Stub.asInterface(
+                    getBinder(bundle, KEY_EXTRA_SHELL_PIP, DESCRIPTOR_PIP));
+            IBubbles bubbles = IBubbles.Stub.asInterface(
+                    getBinder(bundle, KEY_EXTRA_SHELL_BUBBLES, DESCRIPTOR_BUBBLES));
+            ISplitScreen splitscreen = ISplitScreen.Stub.asInterface(
+                    getBinder(bundle, KEY_EXTRA_SHELL_SPLIT_SCREEN, DESCRIPTOR_SPLIT_SCREEN));
             IOneHanded onehanded = IOneHanded.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_ONE_HANDED));
+                    getBinder(bundle, KEY_EXTRA_SHELL_ONE_HANDED, DESCRIPTOR_ONE_HANDED));
             IShellTransitions shellTransitions = IShellTransitions.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_SHELL_TRANSITIONS));
+                    getBinder(bundle, KEY_EXTRA_SHELL_SHELL_TRANSITIONS,
+                            DESCRIPTOR_SHELL_TRANSITIONS));
             IStartingWindow startingWindow = IStartingWindow.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_STARTING_WINDOW));
+                    getBinder(bundle, KEY_EXTRA_SHELL_STARTING_WINDOW,
+                            DESCRIPTOR_STARTING_WINDOW));
             ISysuiUnlockAnimationController launcherUnlockAnimationController =
                     ISysuiUnlockAnimationController.Stub.asInterface(
-                            bundle.getBinder(KEY_EXTRA_UNLOCK_ANIMATION_CONTROLLER));
+                            getBinder(bundle, KEY_EXTRA_UNLOCK_ANIMATION_CONTROLLER,
+                                    DESCRIPTOR_UNLOCK_ANIMATION_CONTROLLER));
             IRecentTasks recentTasks = IRecentTasks.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_RECENT_TASKS));
+                    getBinder(bundle, KEY_EXTRA_SHELL_RECENT_TASKS, DESCRIPTOR_RECENT_TASKS));
             IBackAnimation backAnimation = IBackAnimation.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_BACK_ANIMATION));
+                    getBinder(bundle, KEY_EXTRA_SHELL_BACK_ANIMATION, DESCRIPTOR_BACK_ANIMATION));
             IDesktopMode desktopMode = IDesktopMode.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_DESKTOP_MODE));
+                    getBinder(bundle, KEY_EXTRA_SHELL_DESKTOP_MODE, DESCRIPTOR_DESKTOP_MODE));
             IUnfoldAnimation unfoldTransition = IUnfoldAnimation.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_UNFOLD_ANIMATION_FORWARDER));
+                    getBinder(bundle, KEY_EXTRA_UNFOLD_ANIMATION_FORWARDER,
+                            DESCRIPTOR_UNFOLD_FORWARDER));
             IDragAndDrop dragAndDrop = IDragAndDrop.Stub.asInterface(
-                    bundle.getBinder(KEY_EXTRA_SHELL_DRAG_AND_DROP));
+                    getBinder(bundle, KEY_EXTRA_SHELL_DRAG_AND_DROP, DESCRIPTOR_DRAG_AND_DROP));
+            Log.i(TAG, "onInitialize proxies: sysui=" + (proxy != null)
+                    + " pip=" + (pip != null)
+                    + " splitscreen=" + (splitscreen != null)
+                    + " shellTransitions=" + (shellTransitions != null)
+                    + " recentTasks=" + (recentTasks != null)
+                    + " backAnimation=" + (backAnimation != null)
+                    + " desktopMode=" + (desktopMode != null));
             MAIN_EXECUTOR.execute(() -> executeForTouchInteractionService(tis -> {
                 SystemUiProxy.INSTANCE.get(tis).setProxy(proxy, pip,
                         bubbles, splitscreen, onehanded, shellTransitions, startingWindow,
@@ -216,6 +254,34 @@ public class TouchInteractionService extends Service {
                 tis.preloadOverview(true /* fromInit */);
             }));
             sIsInitialized = true;
+        }
+
+        /**
+         * Resolves an interface binder from the onInitialize bundle. Android 15 QPR2 based
+         * frameworks (e.g. LineageOS 22.2) key all interfaces by their binder descriptor
+         * instead of the legacy extra_* keys, so fall back to scanning the bundle by
+         * descriptor when the legacy key is absent.
+         */
+        private static IBinder getBinder(Bundle bundle, String legacyKey, String descriptor) {
+            IBinder binder = bundle.getBinder(legacyKey);
+            if (binder != null) {
+                return binder;
+            }
+            for (String key : bundle.keySet()) {
+                IBinder candidate = bundle.getBinder(key);
+                if (candidate == null) {
+                    continue;
+                }
+                try {
+                    if (descriptor.equals(candidate.getInterfaceDescriptor())) {
+                        Log.d(TAG, "Resolved " + descriptor + " from bundle key " + key);
+                        return candidate;
+                    }
+                } catch (RemoteException e) {
+                    Log.d(TAG, "Could not read descriptor for bundle key " + key, e);
+                }
+            }
+            return null;
         }
 
         @BinderThread

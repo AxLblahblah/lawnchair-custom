@@ -46,6 +46,7 @@ import android.os.Message;
 import android.os.Parcel;
 import android.os.RemoteException;
 import android.os.UserHandle;
+import android.view.KeyEvent;
 import android.util.Log;
 import android.view.IRecentsAnimationController;
 import android.view.IRecentsAnimationRunner;
@@ -222,12 +223,29 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
 
     @Override
     public void onBackPressed() {
-        if (mSystemUiProxy != null) {
+        if (mSystemUiProxy == null) {
+            return;
+        }
+        if (USES_SHELL_RECENTS_INTERFACES) {
+            Parcel data = Parcel.obtain();
             try {
-                mSystemUiProxy.onBackPressed();
-            } catch (RemoteException e) {
-                Log.w(TAG, "Failed call onBackPressed", e);
+                data.writeInterfaceToken(
+                        "com.android.systemui.shared.recents.ISystemUiProxy");
+                data.writeTypedObject(
+                        new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK), 0);
+                mSystemUiProxy.asBinder().transact(
+                        TRANSACTION_ON_BACK_EVENT, data, null, Binder.FLAG_ONEWAY);
+            } catch (Throwable t) {
+                Log.w(TAG, "Failed call onBackEvent", t);
+            } finally {
+                data.recycle();
             }
+            return;
+        }
+        try {
+            mSystemUiProxy.onBackPressed();
+        } catch (RemoteException e) {
+            Log.w(TAG, "Failed call onBackPressed", e);
         }
     }
 
@@ -1553,6 +1571,9 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
     // runner/controller interfaces from android.view into the shell
     // (com.android.wm.shell.recents.*). The marker class exists in Android 15 (QPR1-era) cores
     // but is gone on QPR2+ frameworks.
+    private static final int TRANSACTION_ON_BACK_EVENT =
+            IBinder.FIRST_CALL_TRANSACTION + 43;
+
     private static final boolean USES_SHELL_RECENTS_INTERFACES = detectShellRecentsInterfaces();
 
     private static boolean detectShellRecentsInterfaces() {
