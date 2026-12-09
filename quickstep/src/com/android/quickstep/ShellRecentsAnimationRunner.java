@@ -18,7 +18,6 @@ package com.android.quickstep;
 
 import android.graphics.Rect;
 import android.os.Bundle;
-import android.os.RemoteException;
 import android.util.Log;
 import android.view.RemoteAnimationTarget;
 import android.window.TaskSnapshot;
@@ -67,8 +66,8 @@ public class ShellRecentsAnimationRunner extends IRecentsAnimationRunner.Stub {
     public void onTasksAppeared(RemoteAnimationTarget[] apps) {
         try {
             mListener.onTasksAppeared(apps);
-        } catch (RemoteException e) {
-            Log.e(TAG, "Failed to handle onTasksAppeared", e);
+        } catch (Throwable t) {
+            Log.e(TAG, "Failed to handle onTasksAppeared", t);
         }
     }
 }
