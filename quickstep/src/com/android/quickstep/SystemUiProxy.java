@@ -32,6 +32,7 @@ import android.app.PendingIntent;
 import android.app.PictureInPictureParams;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ShortcutInfo;
@@ -1652,6 +1653,11 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
      */
     private boolean startRecentsTransitionViaShellRunner(Intent fillIn, Bundle optsBundle,
             RecentsAnimationListener listener) {
+        Log.i(TAG, "startRecentsTransitionViaShellRunner: recentTasks=" + (mRecentTasks != null)
+                + " pendingIntent=" + (mRecentsPendingIntent != null)
+                + " manageTasks=" + (mContext.checkSelfPermission(
+                "android.permission.MANAGE_ACTIVITY_TASKS")
+                == PackageManager.PERMISSION_GRANTED));
         final IBinder runner = new ShellRecentsAnimationRunner(listener);
         final Parcel data = Parcel.obtain();
         try {
