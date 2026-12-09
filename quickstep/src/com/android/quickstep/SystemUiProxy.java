@@ -37,11 +37,13 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ShortcutInfo;
 import android.graphics.Point;
 import android.graphics.Rect;
+import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.IBinder.DeathRecipient;
 import android.os.Message;
+import android.os.Parcel;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.util.Log;
@@ -1547,14 +1549,34 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
     // Recents
     //
 
+    // Android 15 QPR2 and derivatives (e.g. LineageOS 22.2) moved the recents animation
+    // runner/controller interfaces from android.view into the shell
+    // (com.android.wm.shell.recents.*). The marker class exists in Android 15 (QPR1-era) cores
+    // but is gone on QPR2+ frameworks.
+    private static final boolean USES_SHELL_RECENTS_INTERFACES = detectShellRecentsInterfaces();
+
+    private static boolean detectShellRecentsInterfaces() {
+        try {
+            Class.forName("android.app.ActivityManager$RecentTaskInfo$PersistedTaskSnapshotData");
+            return false;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     /**
      * Starts the recents activity. The caller should manage the thread on which this is called.
      */
     public boolean startRecentsActivity(Intent intent, ActivityOptions options,
                                         RecentsAnimationListener listener) {
         if (mRecentTasks == null) {
+            Log.w(TAG, "startRecentsActivity: mRecentTasks is null");
             ActiveGestureLog.INSTANCE.addLog("Null mRecentTasks", RECENT_TASKS_MISSING);
             return false;
+        }
+        final Bundle optsBundle = options.toBundle();
+        if (USES_SHELL_RECENTS_INTERFACES) {
+            return startRecentsTransitionViaShellRunner(intent, optsBundle, listener);
         }
         final IRecentsAnimationRunner runner = new IRecentsAnimationRunner.Stub() {
             @Override
@@ -1591,7 +1613,6 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
                 listener.onTasksAppeared(apps);
             }
         };
-        final Bundle optsBundle = options.toBundle();
         try {
             mRecentTasks.startRecentsTransition(mRecentsPendingIntent, intent, optsBundle,
                     mContext.getIApplicationThread(), runner);
@@ -1599,6 +1620,35 @@ public class SystemUiProxy implements ISystemUiProxy, NavHandle, SafeCloseable {
         } catch (RemoteException e) {
             Log.e(TAG, "Error starting recents via shell", e);
             return false;
+        }
+    }
+
+    /**
+     * Dispatches {@code IRecentTasks.startRecentsTransition} with a runner binder matching the
+     * shell's own com.android.wm.shell.recents.IRecentsAnimationRunner interface. The prebuilt
+     * proxy expects an android.view runner, so the transaction is written directly to keep full
+     * control over the binder that is sent.
+     */
+    private boolean startRecentsTransitionViaShellRunner(Intent fillIn, Bundle optsBundle,
+            RecentsAnimationListener listener) {
+        final IBinder runner = new ShellRecentsAnimationRunner(listener);
+        final Parcel data = Parcel.obtain();
+        try {
+            data.writeInterfaceToken("com.android.wm.shell.recents.IRecentTasks");
+            data.writeTypedObject(mRecentsPendingIntent, 0);
+            data.writeTypedObject(fillIn, 0);
+            data.writeTypedObject(optsBundle, 0);
+            data.writeStrongInterface(mContext.getIApplicationThread());
+            data.writeStrongBinder(runner);
+            mRecentTasks.asBinder().transact(
+                    5 /* startRecentsTransition */, data, null, Binder.FLAG_ONEWAY);
+            Log.i(TAG, "startRecentsTransition dispatched (shell runner)");
+            return true;
+        } catch (Throwable t) {
+            Log.e(TAG, "Error starting recents via shell runner", t);
+            return false;
+        } finally {
+            data.recycle();
         }
     }
 

@@ -171,10 +171,10 @@ public class ActivityManagerWrapper {
             } else {
                 snapshot = getService().getTaskSnapshot(taskId, isLowResolution);
             }
-        } catch (RemoteException e) {
+        } catch (Throwable e) {
+            // Broad catch: frameworks like LineageOS 22.2 require READ_FRAME_BUFFER for
+            // getTaskSnapshot and throw SecurityException, which must not crash task loading.
             Log.w(TAG, "Failed to retrieve task snapshot", e);
-        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
-            Log.e(TAG, "Failed to invoke getTaskSnapshot", e);
         }
         if (snapshot != null) {
             return ThumbnailData.fromSnapshot(snapshot);
@@ -308,7 +308,8 @@ public class ActivityManagerWrapper {
     public void cancelRecentsAnimation(boolean restoreHomeRootTaskPosition) {
         try {
             getService().cancelRecentsAnimation(restoreHomeRootTaskPosition);
-        } catch (RemoteException e) {
+        } catch (Throwable e) {
+            // NoSuchMethodError on frameworks that removed this AIDL method (LineageOS 22.2).
             Log.e(TAG, "Failed to cancel recents animation", e);
         }
     }

@@ -58,6 +58,7 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 
 public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAnimationListener {
+    private static final String TAG = "TaskAnimationManager";
     public static final boolean ENABLE_SHELL_TRANSITIONS = true;
     public static final boolean SHELL_TRANSITIONS_ROTATION = ENABLE_SHELL_TRANSITIONS
             && SystemProperties.getBoolean("persist.wm.debug.shell_transit_rotate", false);
@@ -333,6 +334,9 @@ public class TaskAnimationManager implements RecentsAnimationCallbacks.RecentsAn
             options.setSourceInfo(ActivityOptions.SourceInfo.TYPE_RECENTS_ANIMATION, eventTime);
             mRecentsAnimationStartPending = SystemUiProxy.INSTANCE.get(mCtx)
                     .startRecentsActivity(intent, options, mCallbacks);
+            if (!mRecentsAnimationStartPending) {
+                Log.e(TAG, "Failed to dispatch startRecentsActivity");
+            }
             if (enableHandleDelayedGestureCallbacks()) {
                 ActiveGestureLog.INSTANCE.addLog(new ActiveGestureLog.CompoundString(
                         "TaskAnimationManager.startRecentsAnimation(shell transition path): ")
