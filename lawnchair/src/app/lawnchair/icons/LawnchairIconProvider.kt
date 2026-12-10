@@ -111,7 +111,7 @@ class LawnchairIconProvider @JvmOverloads constructor(
         return iconPack.getIcon(componentName)
     }
 
-    override fun getIconWithOverrides(
+    public override fun getIconWithOverrides(
         packageName: String,
         component: String,
         user: UserHandle,
