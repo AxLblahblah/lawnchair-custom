@@ -127,6 +127,10 @@ fun HomeScreenPreferences(
                 adapter = prefs2.closingAppOverlay.getAdapter(),
                 label = stringResource(id = R.string.app_closing_animation),
             )
+            SwitchPreference(
+                adapter = prefs.disableSplashScreen.getAdapter(),
+                label = stringResource(id = R.string.disable_splash_screen),
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
             SwitchPreference(

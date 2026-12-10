@@ -2,6 +2,7 @@ package app.lawnchair.overview
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
@@ -12,10 +13,11 @@ import android.widget.Space
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.util.isOnePlusStock
 import com.android.launcher3.R
-import com.android.launcher3.util.Themes
 import com.android.quickstep.views.OverviewActionsView
+import com.patrykmichalik.opto.core.firstBlocking
 
 class LawnchairOverviewActionsView @JvmOverloads constructor(
     context: Context,
@@ -94,7 +96,14 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
     private fun updateClearAllStyle() {
         val materialYou = prefs.recentsClearAllMaterialYou.get()
         val radiusPx = prefs.dpToPx(prefs.recentsClearAllPillRadius.get())
-        val accentColor = Themes.getAttrColor(context, android.R.attr.colorAccent)
+        val accentOption = PreferenceManager2.getInstance(context).accentColor.firstBlocking()
+        val uiMode = context.resources.configuration.uiMode
+        val isDarkTheme = uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val accentColor = if (isDarkTheme) {
+            accentOption.colorPreferenceEntry.darkColor(context)
+        } else {
+            accentOption.colorPreferenceEntry.lightColor(context)
+        }
         val pillColor = if (materialYou) accentColor else context.getColor(R.color.overview_button)
         val background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE

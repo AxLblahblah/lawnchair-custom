@@ -4,7 +4,10 @@ import android.appwidget.AppWidgetHost
 import android.content.Context
 import android.widget.RemoteViews
 import com.android.internal.annotations.Keep
+import com.android.launcher3.Utilities
 import com.android.launcher3.config.FeatureFlags
+import com.android.launcher3.widget.LauncherAppWidgetHostView
+import com.android.launcher3.widget.LauncherAppWidgetProviderInfo
 import com.android.launcher3.widget.LauncherWidgetHolder
 import java.util.function.IntConsumer
 
@@ -52,7 +55,29 @@ class LawnchairWidgetHolder(context: Context, intConsumer: IntConsumer?) : Launc
                     }
                 }
             } else {
-                LawnchairWidgetHolder(context, appWidgetRemovedCallback)
+                object : LawnchairWidgetHolder(context, appWidgetRemovedCallback) {
+                    override fun createHost(
+                        context: Context,
+                        appWidgetRemovedCallback: IntConsumer?,
+                    ): AppWidgetHost {
+                        val host = super.createHost(context, appWidgetRemovedCallback)
+                        if (interactionHandler != null) {
+                            host.setInteractionHandler(interactionHandler)
+                        }
+                        return host
+                    }
+
+                    override fun createViewInternal(
+                        appWidgetId: Int,
+                        appWidget: LauncherAppWidgetProviderInfo,
+                    ): LauncherAppWidgetHostView {
+                        val view = super.createViewInternal(appWidgetId, appWidget)
+                        if (interactionHandler != null && Utilities.ATLEAST_S) {
+                            view.setInteractionHandler(interactionHandler)
+                        }
+                        return view
+                    }
+                }
             }
         }
     }

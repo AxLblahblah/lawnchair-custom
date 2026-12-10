@@ -183,6 +183,9 @@ import app.lawnchair.compat.LawnchairQuickstepCompat;
  */
 public class QuickstepTransitionManager implements OnDeviceProfileChangeListener {
 
+    /** Updated from LawnchairLauncher; disables the app-open splash screen when true. */
+    public static boolean sDisableSplashScreen = false;
+
     private static final boolean ENABLE_SHELL_STARTING_SURFACE =
             SystemProperties.getBoolean("persist.debug.shell_starting_surface", false);
 
@@ -364,6 +367,9 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         IRemoteCallback endCallback = completeRunnableListCallback(onEndCallback);
         options.setOnAnimationAbortListener(endCallback);
         options.setOnAnimationFinishedListener(endCallback);
+        if (Utilities.ATLEAST_T && sDisableSplashScreen) {
+            options.setSplashScreenStyle(0 /* SPLASH_SCREEN_STYLE_EMPTY */);
+        }
         return new ActivityOptionsWrapper(options, onEndCallback);
     }
 

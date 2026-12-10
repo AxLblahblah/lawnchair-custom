@@ -132,6 +132,8 @@ class PreferenceManager private constructor(private val context: Context) :
     val recentsTranslucentBackground = BoolPref("pref_recentsTranslucentBackground", false, recreate)
     val recentsTranslucentBackgroundAlpha = FloatPref("pref_recentTranslucentBackgroundAlpha", .8f, recreate)
 
+    val disableSplashScreen = BoolPref("pref_disableSplashScreen", false)
+
     val recentsClearAllMaterialYou = BoolPref("pref_recentsClearAllMaterialYou", true, recreate)
     val recentsClearAllPillRadius = IntPref("pref_recentsClearAllPillRadius", 20, recreate)
     val recentsClearAllShowIcon = BoolPref("pref_recentsClearAllShowIcon", true, recreate)

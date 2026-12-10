@@ -59,6 +59,7 @@ import com.android.launcher3.BubbleTextView
 import com.android.launcher3.GestureNavContract
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherState
+import com.android.launcher3.QuickstepTransitionManager
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.model.data.ItemInfo
@@ -217,6 +218,10 @@ class LawnchairLauncher : QuickstepLauncher() {
             }
         }.launchIn(scope = lifecycleScope)
 
+        prefs.disableSplashScreen.subscribeValues(this) {
+            QuickstepTransitionManager.sDisableSplashScreen = it
+        }
+        QuickstepTransitionManager.sDisableSplashScreen = prefs.disableSplashScreen.get()
         prefs.overrideWindowCornerRadius.subscribeValues(this) {
             QuickStepContract.sHasCustomCornerRadius = it
         }
@@ -397,6 +402,9 @@ class LawnchairLauncher : QuickstepLauncher() {
         }
         if (Utilities.ATLEAST_T) {
             options.splashScreenStyle = splashScreenStyle
+            if (prefs.disableSplashScreen.get()) {
+                options.splashScreenStyle = SPLASH_SCREEN_STYLE_EMPTY
+            }
         }
 
         Utilities.allowBGLaunch(options)
@@ -404,11 +412,15 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun getActivityLaunchOptions(v: View?, item: ItemInfo?): ActivityOptionsWrapper {
-        return runCatching {
+        val wrapper = runCatching {
             super.getActivityLaunchOptions(v, item)
         }.getOrElse {
             getActivityLaunchOptionsDefault(v)
         }
+        if (Utilities.ATLEAST_T && prefs.disableSplashScreen.get()) {
+            wrapper.options.splashScreenStyle = SPLASH_SCREEN_STYLE_EMPTY
+        }
+        return wrapper
     }
 
     private fun getActivityLaunchOptionsDefault(v: View?): ActivityOptionsWrapper {
@@ -437,7 +449,11 @@ class LawnchairLauncher : QuickstepLauncher() {
             ),
         )
         if (Utilities.ATLEAST_T) {
-            options.splashScreenStyle = SplashScreen.SPLASH_SCREEN_STYLE_ICON
+            options.splashScreenStyle = if (prefs.disableSplashScreen.get()) {
+                SPLASH_SCREEN_STYLE_EMPTY
+            } else {
+                SplashScreen.SPLASH_SCREEN_STYLE_ICON
+            }
         }
         options.launchDisplayId = if (v.display != null) v.display.displayId else Display.DEFAULT_DISPLAY
         val callback = RunnableList()
@@ -504,6 +520,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     companion object {
+        private const val SPLASH_SCREEN_STYLE_EMPTY = 0
         private const val FLAG_RECREATE = 1 shl 0
         private const val FLAG_RESTART = 1 shl 1
 
