@@ -58,6 +58,13 @@ fun FolderPreferences(
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )
+            SliderPreference(
+                label = stringResource(id = R.string.folder_bottom_spacing),
+                adapter = prefs2.folderBottomSpacing.getAdapter(),
+                step = 1,
+                valueRange = 0..48,
+                showUnit = "dp",
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
             SliderPreference(

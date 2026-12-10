@@ -95,6 +95,26 @@ fun QuickstepPreferences(
             adapter = prefs.recentActionOrder.getAdapter(),
         )
 
+        PreferenceGroup(
+            heading = stringResource(id = R.string.recents_clear_all),
+        ) {
+            SwitchPreference(
+                adapter = prefs.recentsClearAllMaterialYou.getAdapter(),
+                label = stringResource(id = R.string.clear_all_material_you),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.clear_all_pill_radius),
+                adapter = prefs.recentsClearAllPillRadius.getAdapter(),
+                step = 1,
+                valueRange = 0..48,
+                showUnit = "dp",
+            )
+            SwitchPreference(
+                adapter = prefs.recentsClearAllShowIcon.getAdapter(),
+                label = stringResource(id = R.string.clear_all_show_icon),
+            )
+        }
+
         val overrideWindowCornerRadius by prefs.overrideWindowCornerRadius.observeAsState()
         PreferenceGroup(
             heading = stringResource(id = R.string.window_corner_radius_label),

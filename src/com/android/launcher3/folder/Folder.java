@@ -317,7 +317,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mBackground.setAlpha(alpha);
 
         mContent = findViewById(R.id.folder_content);
-        mContent.setPadding(paddingLeftRight, dp.folderContentPaddingTop, paddingLeftRight, 0);
+        int folderBottomSpacing = Math.round(PreferenceExtensionsKt.firstBlocking(
+                PreferenceManager2.getInstance(getContext()).getFolderBottomSpacing())
+                * getResources().getDisplayMetrics().density);
+        mContent.setPadding(paddingLeftRight, dp.folderContentPaddingTop, paddingLeftRight,
+                folderBottomSpacing);
         mContent.setFolder(this);
 
         mPageIndicator = findViewById(R.id.folder_page_indicator);

@@ -132,7 +132,30 @@ class PreferenceManager private constructor(private val context: Context) :
     val recentsTranslucentBackground = BoolPref("pref_recentsTranslucentBackground", false, recreate)
     val recentsTranslucentBackgroundAlpha = FloatPref("pref_recentTranslucentBackgroundAlpha", .8f, recreate)
 
+    val recentsClearAllMaterialYou = BoolPref("pref_recentsClearAllMaterialYou", true, recreate)
+    val recentsClearAllPillRadius = IntPref("pref_recentsClearAllPillRadius", 20, recreate)
+    val recentsClearAllShowIcon = BoolPref("pref_recentsClearAllShowIcon", true, recreate)
+
+    val dockIconPaddingHorizontal = IntPref("pref_dockIconPaddingHorizontal", 0, reloadGrid)
+    val dockIconPaddingVertical = IntPref("pref_dockIconPaddingVertical", 0, reloadGrid)
+    val dockIconPaddingTop = IntPref("pref_dockIconPaddingTop", 0, reloadGrid)
+    val dockIconPaddingBottom = IntPref("pref_dockIconPaddingBottom", 0, reloadGrid)
+
+    val dockQsbPaddingHorizontal = IntPref("pref_dockQsbPaddingHorizontal", 0, reloadGrid)
+    val dockQsbPaddingVertical = IntPref("pref_dockQsbPaddingVertical", 0, reloadGrid)
+    val dockQsbPaddingTop = IntPref("pref_dockQsbPaddingTop", 0, reloadGrid)
+    val dockQsbPaddingBottom = IntPref("pref_dockQsbPaddingBottom", 0, reloadGrid)
+
+    val smartspacePaddingHorizontal = IntPref("pref_smartspacePaddingHorizontal", 0, reloadGrid)
+    val smartspacePaddingVertical = IntPref("pref_smartspacePaddingVertical", 0, reloadGrid)
+    val smartspacePaddingTop = IntPref("pref_smartspacePaddingTop", 0, reloadGrid)
+    val smartspacePaddingBottom = IntPref("pref_smartspacePaddingBottom", 0, reloadGrid)
+
     val enableGnc = BoolPref("pref_enableGnc", isGestureNavContractCompatible, recreate)
+
+    fun dpToPx(dp: Int): Int {
+        return Math.round(dp * context.resources.displayMetrics.density)
+    }
 
     override fun close() {
         TODO("Not yet implemented")

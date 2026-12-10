@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - lawnchair-15-beta3
+      - vibe/lawnchair-features-f4ed72
+  pull_request:
+    branches:
+      - lawnchair-15-beta3
 
 jobs:
   build-signed-apk:

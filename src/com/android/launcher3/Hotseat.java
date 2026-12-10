@@ -269,7 +269,24 @@ public class Hotseat extends CellLayout implements Insettable {
         }
 
         Rect padding = grid.getHotseatLayoutPadding(getContext());
-        setPadding(padding.left, padding.top, padding.right, padding.bottom);
+        int dockPaddingHorizontal = preferenceManager.dpToPx(
+                preferenceManager.getDockIconPaddingHorizontal().get());
+        int dockPaddingVertical = preferenceManager.dpToPx(
+                preferenceManager.getDockIconPaddingVertical().get());
+        int dockPaddingTop = preferenceManager.dpToPx(
+                preferenceManager.getDockIconPaddingTop().get());
+        int dockPaddingBottom = preferenceManager.dpToPx(
+                preferenceManager.getDockIconPaddingBottom().get());
+        boolean qsbHidden = PreferenceExtensionsKt.firstBlocking(
+                preferenceManager2.getDockSearchBarWidgetSpace());
+        setPadding(
+                padding.left + dockPaddingHorizontal,
+                padding.top + dockPaddingVertical + dockPaddingTop,
+                padding.right + dockPaddingHorizontal,
+                padding.bottom + dockPaddingVertical + dockPaddingBottom);
+        if (!grid.isVerticalBarLayout()) {
+            mQsb.setVisibility(qsbHidden ? View.GONE : View.VISIBLE);
+        }
         setLayoutParams(lp);
         InsettableFrameLayout.dispatchInsets(this, insets);
     }

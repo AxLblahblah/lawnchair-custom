@@ -113,6 +113,45 @@ fun DockSearchPreference(
                                 ColorPreference(preference = prefs2.strokeColorStyle)
                             }
                         }
+                        PreferenceGroup(
+                            heading = stringResource(R.string.dock_search_bar_widget_space),
+                        ) {
+                            SwitchPreference(
+                                adapter = prefs2.dockSearchBarWidgetSpace.getAdapter(),
+                                label = stringResource(R.string.dock_search_bar_widget_space),
+                                description = stringResource(R.string.dock_search_bar_widget_space_description),
+                            )
+                        }
+                        PreferenceGroup(heading = stringResource(R.string.dock_qsb_padding_group)) {
+                            SliderPreference(
+                                label = stringResource(R.string.dock_qsb_padding_horizontal),
+                                adapter = prefs.dockQsbPaddingHorizontal.getAdapter(),
+                                step = 1,
+                                valueRange = -48..48,
+                                showUnit = "dp",
+                            )
+                            SliderPreference(
+                                label = stringResource(R.string.dock_qsb_padding_vertical),
+                                adapter = prefs.dockQsbPaddingVertical.getAdapter(),
+                                step = 1,
+                                valueRange = -48..48,
+                                showUnit = "dp",
+                            )
+                            SliderPreference(
+                                label = stringResource(R.string.dock_qsb_padding_top),
+                                adapter = prefs.dockQsbPaddingTop.getAdapter(),
+                                step = 1,
+                                valueRange = -48..48,
+                                showUnit = "dp",
+                            )
+                            SliderPreference(
+                                label = stringResource(R.string.dock_qsb_padding_bottom),
+                                adapter = prefs.dockQsbPaddingBottom.getAdapter(),
+                                step = 1,
+                                valueRange = -48..48,
+                                showUnit = "dp",
+                            )
+                        }
                     }
                 }
             }

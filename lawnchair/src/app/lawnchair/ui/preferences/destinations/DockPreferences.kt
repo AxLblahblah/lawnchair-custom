@@ -84,6 +84,34 @@ fun DockPreferences(modifier: Modifier = Modifier) {
                     adapter = prefs2.enableLabelInDock.getAdapter(),
                     label = stringResource(id = R.string.show_labels),
                 )
+                SliderPreference(
+                    label = stringResource(id = R.string.dock_icon_padding_horizontal),
+                    adapter = prefs.dockIconPaddingHorizontal.getAdapter(),
+                    step = 1,
+                    valueRange = -48..48,
+                    showUnit = "dp",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.dock_icon_padding_vertical),
+                    adapter = prefs.dockIconPaddingVertical.getAdapter(),
+                    step = 1,
+                    valueRange = -48..48,
+                    showUnit = "dp",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.dock_icon_padding_top),
+                    adapter = prefs.dockIconPaddingTop.getAdapter(),
+                    step = 1,
+                    valueRange = -48..48,
+                    showUnit = "dp",
+                )
+                SliderPreference(
+                    label = stringResource(id = R.string.dock_icon_padding_bottom),
+                    adapter = prefs.dockIconPaddingBottom.getAdapter(),
+                    step = 1,
+                    valueRange = -48..48,
+                    showUnit = "dp",
+                )
             }
         }
     }

@@ -73,6 +73,7 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         inner = ViewCompat.requireViewById(this, R.id.inner)
         preferenceManager = PreferenceManager.getInstance(context)
         preferenceManager2 = PreferenceManager2.getInstance(context)
+        applyQsbPadding()
 
         preferenceManager2.strokeColorStyle.onEach(launchIn = coroutineScope) {
             strokeColor = it
@@ -151,6 +152,19 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         children.forEach { child ->
             measureChildWithMargins(child, widthMeasureSpec, widthReduction, heightMeasureSpec, 0)
         }
+    }
+
+    private fun applyQsbPadding() {
+        val horizontal = preferenceManager.dpToPx(preferenceManager.dockQsbPaddingHorizontal.get())
+        val vertical = preferenceManager.dpToPx(preferenceManager.dockQsbPaddingVertical.get())
+        val top = preferenceManager.dpToPx(preferenceManager.dockQsbPaddingTop.get())
+        val bottom = preferenceManager.dpToPx(preferenceManager.dockQsbPaddingBottom.get())
+        setPadding(
+            paddingLeft + horizontal,
+            paddingTop + vertical + top,
+            paddingRight + horizontal,
+            paddingBottom + vertical + bottom,
+        )
     }
 
     private fun subscribeGoogleSearchWidget() {

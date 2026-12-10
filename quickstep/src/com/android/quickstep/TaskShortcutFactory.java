@@ -103,6 +103,18 @@ public interface TaskShortcutFactory {
         return null;
     }
 
+    TaskShortcutFactory FORCE_STOP = new TaskShortcutFactory() {
+        @Override
+        public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
+                                                 TaskContainer taskContainer) {
+            return Collections.singletonList(new ForceStopShortcut(
+                    container,
+                    taskContainer.getItemInfo(),
+                    taskContainer.getTaskView(),
+                    taskContainer.getTask()));
+        }
+    };
+
     TaskShortcutFactory APP_INFO = new TaskShortcutFactory() {
         @Override
         public List<SystemShortcut> getShortcuts(RecentsViewContainer container,

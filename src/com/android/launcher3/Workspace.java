@@ -692,6 +692,8 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     .inflate(smartspaceMode.getLayoutResourceId(), firstPage, false);
         }
 
+        applySmartspacePadding();
+
         int cellHSpan = mLauncher.getDeviceProfile().inv.numColumns;
         CellLayoutLayoutParams lp = new CellLayoutLayoutParams(0, 0, cellHSpan, 1);
         lp.canReorder = false;
@@ -699,6 +701,22 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 mFirstPagePinnedItem, 0, R.id.search_container_workspace, lp, true)) {
             Log.e(TAG, "Failed to add to item at (0, 0) to CellLayout");
         }
+    }
+
+    private void applySmartspacePadding() {
+        if (mFirstPagePinnedItem == null) {
+            return;
+        }
+        PreferenceManager prefs = PreferenceManager.getInstance(getContext());
+        int horizontal = prefs.dpToPx(prefs.getSmartspacePaddingHorizontal().get());
+        int vertical = prefs.dpToPx(prefs.getSmartspacePaddingVertical().get());
+        int top = prefs.dpToPx(prefs.getSmartspacePaddingTop().get());
+        int bottom = prefs.dpToPx(prefs.getSmartspacePaddingBottom().get());
+        mFirstPagePinnedItem.setPadding(
+                horizontal,
+                vertical + top,
+                horizontal,
+                vertical + bottom);
     }
 
     public void removeAllWorkspaceScreens() {

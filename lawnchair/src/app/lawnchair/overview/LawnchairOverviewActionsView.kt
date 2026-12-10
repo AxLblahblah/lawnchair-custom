@@ -1,6 +1,9 @@
 package app.lawnchair.overview
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.Button
@@ -11,6 +14,7 @@ import androidx.core.view.isVisible
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.util.isOnePlusStock
 import com.android.launcher3.R
+import com.android.launcher3.util.Themes
 import com.android.quickstep.views.OverviewActionsView
 
 class LawnchairOverviewActionsView @JvmOverloads constructor(
@@ -46,6 +50,9 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         prefs.recentsActionShare.subscribeChanges(this, ::updateVisibilities)
         prefs.recentsActionLocked.subscribeChanges(this, ::updateVisibilities)
         prefs.recentActionOrder.subscribeChanges(this, ::updateVisibilities)
+        prefs.recentsClearAllMaterialYou.subscribeChanges(this) { updateClearAllStyle() }
+        prefs.recentsClearAllPillRadius.subscribeChanges(this) { updateClearAllStyle() }
+        prefs.recentsClearAllShowIcon.subscribeChanges(this) { updateClearAllStyle() }
 
         updateVisibilities()
     }
@@ -78,6 +85,37 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
             view.isVisible = true
             container.addView(view)
             container.addView(createSpace())
+        }
+        if (prefs.recentsActionClearAll.get()) {
+            updateClearAllStyle()
+        }
+    }
+
+    private fun updateClearAllStyle() {
+        val materialYou = prefs.recentsClearAllMaterialYou.get()
+        val radiusPx = prefs.dpToPx(prefs.recentsClearAllPillRadius.get())
+        val accentColor = Themes.getAttrColor(context, android.R.attr.colorAccent)
+        val pillColor = if (materialYou) accentColor else context.getColor(R.color.overview_button)
+        val background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx.toFloat()
+            setColor(pillColor)
+        }
+        clearAllAction.background = background
+        if (prefs.recentsClearAllShowIcon.get()) {
+            clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                R.drawable.ic_clear_all_recents, 0, 0, 0
+            )
+        } else {
+            clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+        }
+        if (materialYou) {
+            val luminance =
+                (Color.red(accentColor) * 0.299 + Color.green(accentColor) * 0.587 +
+                    Color.blue(accentColor) * 0.114).toInt()
+            val textColor = if (luminance < 128) Color.WHITE else Color.BLACK
+            clearAllAction.setTextColor(textColor)
+            clearAllAction.compoundDrawableTintList = ColorStateList.valueOf(textColor)
         }
     }
 

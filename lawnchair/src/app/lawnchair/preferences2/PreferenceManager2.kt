@@ -479,6 +479,51 @@ class PreferenceManager2 private constructor(private val context: Context) :
         onSet = { reloadHelper.reloadGrid() },
     )
 
+    val workspacePaddingHorizontal = preference(
+        key = intPreferencesKey(name = "workspace_padding_horizontal"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val workspacePaddingTop = preference(
+        key = intPreferencesKey(name = "workspace_padding_top"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val workspacePaddingBottom = preference(
+        key = intPreferencesKey(name = "workspace_padding_bottom"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val widgetHorizontalOffset = preference(
+        key = intPreferencesKey(name = "widget_horizontal_offset"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val widgetVerticalOffset = preference(
+        key = intPreferencesKey(name = "widget_vertical_offset"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val folderBottomSpacing = preference(
+        key = intPreferencesKey(name = "folder_bottom_spacing"),
+        defaultValue = 0,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val dockSearchBarWidgetSpace = preference(
+        key = booleanPreferencesKey(name = "dock_search_bar_widget_space"),
+        defaultValue = false,
+        onSet = {
+            reloadHelper.recreate()
+            reloadHelper.reloadGrid()
+        },
+    )
+
     val enableFuzzySearch = preference(
         key = booleanPreferencesKey(name = "enable_fuzzy_search"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_enable_fuzzy_search),
