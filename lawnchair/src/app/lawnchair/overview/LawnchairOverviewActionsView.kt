@@ -104,15 +104,19 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         clearAllAction.background = background
         if (prefs.recentsClearAllShowIcon.get()) {
             clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                R.drawable.ic_clear_all_recents, 0, 0, 0
+                R.drawable.ic_clear_all_recents,
+                0,
+                0,
+                0,
             )
         } else {
             clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
         }
         if (materialYou) {
-            val luminance =
-                (Color.red(accentColor) * 0.299 + Color.green(accentColor) * 0.587 +
-                    Color.blue(accentColor) * 0.114).toInt()
+            val red = Color.red(accentColor)
+            val green = Color.green(accentColor)
+            val blue = Color.blue(accentColor)
+            val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
             val textColor = if (luminance < 128) Color.WHITE else Color.BLACK
             clearAllAction.setTextColor(textColor)
             clearAllAction.compoundDrawableTintList = ColorStateList.valueOf(textColor)
