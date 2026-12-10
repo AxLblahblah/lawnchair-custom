@@ -60,6 +60,7 @@ import java.util.function.Predicate;
 
 import app.lawnchair.LawnchairApp;
 import app.lawnchair.compat.LawnchairQuickstepCompat;
+import app.lawnchair.icons.LawnchairIconProvider;
 
 /**
  * Singleton class to load and manage recents model.
@@ -86,7 +87,7 @@ public class RecentsModel implements RecentTasksDataSource, IconChangeListener,
     private final TaskStackChangeListeners mTaskStackChangeListeners;
 
     private RecentsModel(Context context) {
-        this(context, new IconProvider(context));
+        this(context, new LawnchairIconProvider(context));
     }
 
     private RecentsModel(Context context, IconProvider iconProvider) {
