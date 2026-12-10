@@ -954,12 +954,13 @@ public class DeviceProfile {
             hotseatBarSizePx = Math.max(hotseatIconSizePx, hotseatQsbVisualHeight)
                     + hotseatBarBottomSpacePx + space;
         } else {
-            boolean qsbHidden = PreferenceExtensionsKt.firstBlocking(
-                    preferenceManager2.getDockSearchBarWidgetSpace());
+            // When the QSB is replaced by widget space, the search bar is hidden but its
+            // reserved height is kept so a widget can be dropped into the dock.
             hotseatBarSizePx = hotseatIconSizePx
                     + hotseatBarBottomSpacePx
                     + space
-                    + (qsbHidden ? 0 : hotseatQsbSpace + hotseatQsbVisualHeight);
+                    + hotseatQsbSpace
+                    + hotseatQsbVisualHeight;
         }
         var isHotseatEnabled = PreferenceExtensionsKt.firstBlocking(preferenceManager2.isHotseatEnabled());
         if (!isHotseatEnabled) {
@@ -2061,8 +2062,18 @@ public class DeviceProfile {
         if (isTaskbarPresent) { // QSB on top or inline
             return hotseatBarBottomSpacePx - (Math.abs(hotseatCellHeightPx - iconSizePx) / 2);
         } else {
-            return hotseatBarSizePx - hotseatCellHeightPx;
+            return hotseatBarSizePx - hotseatCellHeightPx - getHotseatQsbReservedSpacePx();
         }
+    }
+
+    /**
+     * Returns the height reserved for a widget when the dock search bar is replaced by
+     * widget space, so that dropped widgets can span the freed strip.
+     */
+    private int getHotseatQsbReservedSpacePx() {
+        boolean qsbHidden = PreferenceExtensionsKt.firstBlocking(
+                preferenceManager2.getDockSearchBarWidgetSpace());
+        return (qsbHidden && !isQsbInline) ? (hotseatQsbSpace + hotseatQsbVisualHeight) : 0;
     }
 
     /**
