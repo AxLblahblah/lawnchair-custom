@@ -6,7 +6,7 @@ import android.view.View
 import android.widget.Toast
 import com.android.launcher3.R
 import com.android.launcher3.model.data.ItemInfo
-import com.android.launcher3.model.data.Task
+import com.android.systemui.shared.recents.model.Task
 import com.android.launcher3.popup.SystemShortcut
 import com.android.quickstep.views.RecentsViewContainer
 import com.android.quickstep.views.TaskView
