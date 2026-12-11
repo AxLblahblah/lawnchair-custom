@@ -73,6 +73,8 @@ public class QuickstepInteractionHandler implements RemoteViews.InteractionHandl
             return true;
         }
         Pair<Intent, ActivityOptions> options = remoteResponse.getLaunchOptions(view);
+        Log.i(TAG, "onInteraction: isActivity=" + pendingIntent.isActivity()
+                + ", creator=" + pendingIntent.getCreatorPackage());
         ActivityOptionsWrapper activityOptions = mLauncher.getAppTransitionManager()
                 .getActivityLaunchOptions(hostView);
         if (!pendingIntent.isActivity()) {
@@ -91,7 +93,7 @@ public class QuickstepInteractionHandler implements RemoteViews.InteractionHandl
                             activityOptions.options.getRemoteAnimationAdapter());
                 }
             } catch (RemoteException e) {
-                // Do nothing.
+                Log.e(TAG, "registerRemoteAnimationForNextActivityStart failed", e);
             }
         }
         try {

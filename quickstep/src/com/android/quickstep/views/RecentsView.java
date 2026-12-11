@@ -2511,9 +2511,12 @@ public abstract class RecentsView<CONTAINER_TYPE extends Context & RecentsViewCo
         mTaskListChangeId = -1;
         mFocusedTaskViewId = -1;
 
+        boolean liveTileEnabled = PreferenceManager.getInstance(getContext())
+                .getRecentsLiveTile().get();
         Log.d(TAG, "reset - mEnableDrawingLiveTile: " + mEnableDrawingLiveTile
+                + ", liveTileEnabled: " + liveTileEnabled
                 + ", mRecentsAnimationController: " + mRecentsAnimationController);
-        if (mEnableDrawingLiveTile) {
+        if (mEnableDrawingLiveTile || !liveTileEnabled) {
             if (mRecentsAnimationController != null) {
                 // We owns mRecentsAnimationController, finish it now to clean up.
                 finishRecentsAnimation(true /* toRecents */, null);
