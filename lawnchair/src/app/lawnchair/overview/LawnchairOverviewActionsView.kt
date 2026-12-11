@@ -15,9 +15,9 @@ import androidx.core.view.isVisible
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.theme.color.ColorOption
-import app.lawnchair.ui.theme.getSystemSecondaryAccent
 import app.lawnchair.util.isOnePlusStock
 import com.android.launcher3.R
+import com.android.launcher3.icons.ThemedIconDrawable
 import com.android.quickstep.views.OverviewActionsView
 import com.patrykmichalik.opto.core.firstBlocking
 
@@ -36,6 +36,7 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
     private lateinit var lockedAction: Button
     private val defaultBackgrounds = mutableMapOf<Button, Drawable?>()
     private val defaultTextColors = mutableMapOf<Button, ColorStateList?>()
+    private val defaultStartDrawables = mutableMapOf<Button, Drawable?>()
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -49,6 +50,7 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         listOf(screenshotAction, shareAction, lensAction, clearAllAction, lockedAction).forEach {
             defaultBackgrounds[it] = it.background
             defaultTextColors[it] = it.textColors
+            defaultStartDrawables[it] = it.compoundDrawablesRelative.firstOrNull()
         }
 
         shareAction.setOnClickListener { mCallbacks?.onShare() }
@@ -105,14 +107,18 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         val buttons = listOf(screenshotAction, shareAction, lensAction, clearAllAction, lockedAction)
 
         if (prefs.recentsClearAllShowIcon.get()) {
-            clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                R.drawable.ic_clear_all_recents,
-                0,
-                0,
-                0,
-            )
+            buttons.forEach { button ->
+                button.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    defaultStartDrawables[button],
+                    null,
+                    null,
+                    null,
+                )
+            }
         } else {
-            clearAllAction.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+            buttons.forEach { button ->
+                button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+            }
         }
 
         if (!materialYou) {
@@ -126,7 +132,7 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
 
         val accentOption = PreferenceManager2.getInstance(context).accentColor.firstBlocking()
         val pillColor = if (accentOption is ColorOption.SystemAccent) {
-            context.getSystemSecondaryAccent(false)
+            ThemedIconDrawable.getColors(context)[1]
         } else {
             accentOption.colorPreferenceEntry.lightColor(context)
         }

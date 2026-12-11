@@ -59,17 +59,6 @@ fun Context.getSystemAccent(darkTheme: Boolean): Int {
     }
 }
 
-@Suppress("DEPRECATION")
-fun Context.getSystemSecondaryAccent(darkTheme: Boolean): Int {
-    val res = resources
-    return if (Utilities.ATLEAST_S) {
-        val colorId = if (darkTheme) R.color.system_accent2_100 else R.color.system_accent2_600
-        res.getColor(colorId)
-    } else {
-        getSystemAccent(darkTheme)
-    }
-}
-
 @Composable
 fun preferenceGroupColor() = (if (isSelectedThemeDark) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceBright)
 
