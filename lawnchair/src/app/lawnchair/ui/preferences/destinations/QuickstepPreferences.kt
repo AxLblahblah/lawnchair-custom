@@ -78,6 +78,11 @@ fun QuickstepPreferences(
                 adapter = prefs.recentsTranslucentBackground.getAdapter(),
                 label = stringResource(id = R.string.translucent_background),
             )
+            SwitchPreference(
+                adapter = prefs.recentsLiveTile.getAdapter(),
+                label = stringResource(id = R.string.live_tile),
+                description = stringResource(id = R.string.live_tile_description),
+            )
             val recentsTranslucentBackground by prefs.recentsTranslucentBackground.observeAsState()
             ExpandAndShrink(visible = recentsTranslucentBackground) {
                 SliderPreference(

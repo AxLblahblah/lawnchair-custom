@@ -703,6 +703,8 @@
     <string name="clear_all_material_you">Material You colored</string>
     <string name="clear_all_pill_radius">Clear All pill radius</string>
     <string name="clear_all_show_icon">Show Clear All icon</string>
+    <string name="live_tile">Live recents</string>
+    <string name="live_tile_description">Shows a live preview of the running app in the overview. Turn off to use a static snapshot instead</string>
     <string name="disable_splash_screen">Disable splash screen</string>
     <string name="dock_icon_padding_horizontal">Dock icons horizontal padding</string>
     <string name="dock_icon_padding_vertical">Dock icons vertical padding</string>

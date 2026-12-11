@@ -108,7 +108,18 @@ class LawnchairIconProvider @JvmOverloads constructor(
             return calendarEntry
         }
         // finally, look for normal icon
-        return iconPack.getIcon(componentName)
+        val packIcon = iconPack.getIcon(componentName)
+        if (packIcon != null) {
+            return packIcon
+        }
+
+        val launchComponent = context.packageManager
+            .getLaunchIntentForPackage(componentName.packageName)?.component
+        return if (launchComponent != null && launchComponent != componentName) {
+            iconPack.getIcon(launchComponent)
+        } else {
+            null
+        }
     }
 
     public override fun getIconWithOverrides(

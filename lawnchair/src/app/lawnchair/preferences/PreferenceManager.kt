@@ -137,6 +137,7 @@ class PreferenceManager private constructor(private val context: Context) :
     val recentsClearAllMaterialYou = BoolPref("pref_recentsClearAllMaterialYou", true, recreate)
     val recentsClearAllPillRadius = IntPref("pref_recentsClearAllPillRadius", 20, recreate)
     val recentsClearAllShowIcon = BoolPref("pref_recentsClearAllShowIcon", true, recreate)
+    val recentsLiveTile = BoolPref("pref_recentsLiveTile", true)
 
     val dockIconPaddingHorizontal = IntPref("pref_dockIconPaddingHorizontal", 0, reloadGrid)
     val dockIconPaddingVertical = IntPref("pref_dockIconPaddingVertical", 0, reloadGrid)
