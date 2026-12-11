@@ -78,6 +78,11 @@ fun QuickstepPreferences(
                 adapter = prefs.recentsTranslucentBackground.getAdapter(),
                 label = stringResource(id = R.string.translucent_background),
             )
+            SwitchPreference(
+                adapter = prefs.recentsLiveTile.getAdapter(),
+                label = stringResource(id = R.string.live_tile),
+                description = stringResource(id = R.string.live_tile_description),
+            )
             val recentsTranslucentBackground by prefs.recentsTranslucentBackground.observeAsState()
             ExpandAndShrink(visible = recentsTranslucentBackground) {
                 SliderPreference(
@@ -94,6 +99,31 @@ fun QuickstepPreferences(
             items = recentActionsPreferences,
             adapter = prefs.recentActionOrder.getAdapter(),
         )
+
+        PreferenceGroup(
+            heading = stringResource(id = R.string.recents_clear_all),
+        ) {
+            SwitchPreference(
+                adapter = prefs.recentsClearAllMaterialYou.getAdapter(),
+                label = stringResource(id = R.string.clear_all_material_you),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.clear_all_pill_radius),
+                adapter = prefs.recentsClearAllPillRadius.getAdapter(),
+                step = 1,
+                valueRange = 0..48,
+                showUnit = "dp",
+            )
+            SwitchPreference(
+                adapter = prefs.recentsClearAllShowIcon.getAdapter(),
+                label = stringResource(id = R.string.clear_all_show_icon),
+            )
+            SwitchPreference(
+                adapter = prefs.recentsClearAllIconBackground.getAdapter(),
+                label = stringResource(id = R.string.clear_all_icon_background),
+                description = stringResource(id = R.string.clear_all_icon_background_description),
+            )
+        }
 
         val overrideWindowCornerRadius by prefs.overrideWindowCornerRadius.observeAsState()
         PreferenceGroup(

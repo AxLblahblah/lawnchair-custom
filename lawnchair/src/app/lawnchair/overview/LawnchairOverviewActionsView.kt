@@ -1,6 +1,10 @@
 package app.lawnchair.overview
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.Button
@@ -9,9 +13,13 @@ import android.widget.Space
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.theme.color.ColorOption
 import app.lawnchair.util.isOnePlusStock
 import com.android.launcher3.R
+import com.android.launcher3.icons.ThemedIconDrawable
 import com.android.quickstep.views.OverviewActionsView
+import com.patrykmichalik.opto.core.firstBlocking
 
 class LawnchairOverviewActionsView @JvmOverloads constructor(
     context: Context,
@@ -26,6 +34,9 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
     private lateinit var lensAction: Button
     private lateinit var clearAllAction: Button
     private lateinit var lockedAction: Button
+    private val defaultBackgrounds = mutableMapOf<Button, Drawable?>()
+    private val defaultTextColors = mutableMapOf<Button, ColorStateList?>()
+    private val defaultStartDrawables = mutableMapOf<Button, Drawable?>()
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -36,6 +47,11 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         lensAction = ViewCompat.requireViewById(this, R.id.action_lens)
         screenshotAction = ViewCompat.requireViewById(this, R.id.action_screenshot)
         lockedAction = ViewCompat.requireViewById(this, R.id.action_locked)
+        listOf(screenshotAction, shareAction, lensAction, clearAllAction, lockedAction).forEach {
+            defaultBackgrounds[it] = it.background
+            defaultTextColors[it] = it.textColors
+            defaultStartDrawables[it] = it.compoundDrawablesRelative.firstOrNull()
+        }
 
         shareAction.setOnClickListener { mCallbacks?.onShare() }
         lensAction.setOnClickListener { mCallbacks?.onLens() }
@@ -46,6 +62,10 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         prefs.recentsActionShare.subscribeChanges(this, ::updateVisibilities)
         prefs.recentsActionLocked.subscribeChanges(this, ::updateVisibilities)
         prefs.recentActionOrder.subscribeChanges(this, ::updateVisibilities)
+        prefs.recentsClearAllMaterialYou.subscribeChanges(this) { updateActionsStyle() }
+        prefs.recentsClearAllPillRadius.subscribeChanges(this) { updateActionsStyle() }
+        prefs.recentsClearAllShowIcon.subscribeChanges(this) { updateActionsStyle() }
+        prefs.recentsClearAllIconBackground.subscribeChanges(this) { updateActionsStyle() }
 
         updateVisibilities()
     }
@@ -78,6 +98,59 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
             view.isVisible = true
             container.addView(view)
             container.addView(createSpace())
+        }
+        updateActionsStyle()
+    }
+
+    private fun updateActionsStyle() {
+        val materialYou = prefs.recentsClearAllMaterialYou.get()
+        val radiusPx = prefs.dpToPx(prefs.recentsClearAllPillRadius.get()).toFloat()
+        val buttons = listOf(screenshotAction, shareAction, lensAction, clearAllAction, lockedAction)
+
+        if (prefs.recentsClearAllShowIcon.get()) {
+            buttons.forEach { button ->
+                button.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    defaultStartDrawables[button],
+                    null,
+                    null,
+                    null,
+                )
+            }
+        } else {
+            buttons.forEach { button ->
+                button.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+            }
+        }
+
+        if (!materialYou) {
+            buttons.forEach { button ->
+                button.background = defaultBackgrounds[button]
+                button.setTextColor(defaultTextColors[button])
+                button.compoundDrawableTintList = defaultTextColors[button]
+            }
+            return
+        }
+
+        val accentOption = PreferenceManager2.getInstance(context).accentColor.firstBlocking()
+        val themedColors = ThemedIconDrawable.getColors(context)
+        val pillColor = when {
+            accentOption !is ColorOption.SystemAccent -> accentOption.colorPreferenceEntry.lightColor(context)
+            prefs.recentsClearAllIconBackground.get() -> themedColors[0]
+            else -> themedColors[1]
+        }
+        val red = Color.red(pillColor)
+        val green = Color.green(pillColor)
+        val blue = Color.blue(pillColor)
+        val luminance = (red * 0.299 + green * 0.587 + blue * 0.114).toInt()
+        val textColor = if (luminance < 128) Color.WHITE else Color.BLACK
+        buttons.forEach { button ->
+            button.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = radiusPx
+                setColor(pillColor)
+            }
+            button.setTextColor(textColor)
+            button.compoundDrawableTintList = ColorStateList.valueOf(textColor)
         }
     }
 

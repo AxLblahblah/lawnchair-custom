@@ -127,6 +127,10 @@ fun HomeScreenPreferences(
                 adapter = prefs2.closingAppOverlay.getAdapter(),
                 label = stringResource(id = R.string.app_closing_animation),
             )
+            SwitchPreference(
+                adapter = prefs.disableSplashScreen.getAdapter(),
+                label = stringResource(id = R.string.disable_splash_screen),
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
             SwitchPreference(
@@ -162,6 +166,27 @@ fun HomeScreenPreferences(
                 adapter = prefs2.enableDotPagination.getAdapter(),
                 label = stringResource(id = R.string.show_dot_pagination_label),
                 description = stringResource(id = R.string.show_dot_pagination_description),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.workspace_padding_horizontal),
+                adapter = prefs2.workspacePaddingHorizontal.getAdapter(),
+                step = 1,
+                valueRange = -48..48,
+                showUnit = "dp",
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.workspace_padding_top),
+                adapter = prefs2.workspacePaddingTop.getAdapter(),
+                step = 1,
+                valueRange = -48..48,
+                showUnit = "dp",
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.workspace_padding_bottom),
+                adapter = prefs2.workspacePaddingBottom.getAdapter(),
+                step = 1,
+                valueRange = -48..48,
+                showUnit = "dp",
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.popup_menu)) {
@@ -244,6 +269,20 @@ fun HomeScreenPreferences(
                 adapter = prefs2.forceWidgetResize.getAdapter(),
                 label = stringResource(id = R.string.force_widget_resize_label),
                 description = stringResource(id = R.string.force_widget_resize_description),
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.widget_horizontal_offset),
+                adapter = prefs2.widgetHorizontalOffset.getAdapter(),
+                step = 1,
+                valueRange = -16..16,
+                showUnit = "dp",
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.widget_vertical_offset),
+                adapter = prefs2.widgetVerticalOffset.getAdapter(),
+                step = 1,
+                valueRange = -16..16,
+                showUnit = "dp",
             )
         }
     }

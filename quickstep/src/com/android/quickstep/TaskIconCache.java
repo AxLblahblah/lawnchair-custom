@@ -22,6 +22,7 @@ import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import android.annotation.Nullable;
 import android.app.ActivityManager;
 import android.app.ActivityManager.TaskDescription;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -35,6 +36,7 @@ import android.util.SparseArray;
 
 import androidx.annotation.WorkerThread;
 
+import com.android.launcher3.LauncherAppState;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.icons.BaseIconFactory;
@@ -53,6 +55,8 @@ import com.android.quickstep.util.TaskVisualsChangeListener;
 import com.android.systemui.shared.recents.model.Task;
 import com.android.systemui.shared.recents.model.Task.TaskKey;
 import com.android.systemui.shared.system.PackageManagerWrapper;
+
+import app.lawnchair.icons.LawnchairIconProvider;
 
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -159,8 +163,20 @@ public class TaskIconCache implements DisplayInfoChangeListener {
         // TODO: Load icon resource (b/143363444)
         Bitmap icon = getIcon(desc, key.userId);
         if (icon != null) {
+            Drawable taskIcon = new BitmapDrawable(mContext.getResources(), icon);
+            Drawable iconDrawable = taskIcon;
+            ComponentName component = key.getComponent();
+            if (mIconProvider instanceof LawnchairIconProvider && component != null) {
+                // Prefer the custom icon pack / user override when one exists.
+                iconDrawable = ((LawnchairIconProvider) mIconProvider).getIconWithOverrides(
+                        component.getPackageName(),
+                        component.getClassName(),
+                        UserHandle.of(key.userId),
+                        LauncherAppState.getIDP(mContext).fillResIconDpi,
+                        () -> taskIcon);
+            }
             entry.icon = getBitmapInfo(
-                    new BitmapDrawable(mContext.getResources(), icon),
+                    iconDrawable,
                     key.userId,
                     desc.getPrimaryColor(),
                     false /* isInstantApp */).newIcon(mContext);

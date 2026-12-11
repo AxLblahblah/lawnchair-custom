@@ -693,6 +693,38 @@
     <string name="hotseat_bottom_space_label">Bottom padding</string>
     <string name="page_indicator_height">Page indicator height</string>
 
+    <!-- Custom padding and spacing -->
+    <string name="workspace_padding_horizontal">Workspace horizontal padding</string>
+    <string name="workspace_padding_top">Workspace top padding</string>
+    <string name="workspace_padding_bottom">Workspace bottom padding</string>
+    <string name="widget_horizontal_offset">Widget horizontal offset</string>
+    <string name="widget_vertical_offset">Widget vertical offset</string>
+    <string name="folder_bottom_spacing">Folder bottom spacing</string>
+    <string name="clear_all_material_you">Material You colored buttons</string>
+    <string name="clear_all_pill_radius">Clear All pill radius</string>
+    <string name="clear_all_show_icon">Show button icons</string>
+    <string name="clear_all_icon_background">Use icon background color</string>
+    <string name="clear_all_icon_background_description">Uses the darker shade behind themed icons instead of the icon tint</string>
+    <string name="live_tile">Live recents</string>
+    <string name="live_tile_description">Shows a live preview of the running app in the overview. Turn off to use a static snapshot instead</string>
+    <string name="disable_splash_screen">Disable splash screen</string>
+    <string name="dock_icon_padding_horizontal">Dock icons horizontal padding</string>
+    <string name="dock_icon_padding_vertical">Dock icons vertical padding</string>
+    <string name="dock_icon_padding_top">Dock icons top padding</string>
+    <string name="dock_icon_padding_bottom">Dock icons bottom padding</string>
+    <string name="dock_qsb_padding_horizontal">Search bar horizontal padding</string>
+    <string name="dock_qsb_padding_vertical">Search bar vertical padding</string>
+    <string name="dock_qsb_padding_top">Search bar top padding</string>
+    <string name="dock_qsb_padding_bottom">Search bar bottom padding</string>
+    <string name="dock_qsb_padding_group">Search bar padding</string>
+    <string name="dock_search_bar_widget_space">Replace with widget space</string>
+    <string name="dock_search_bar_widget_space_description">Removes the search bar and leaves the space free for a custom widget</string>
+    <string name="smartspace_padding_horizontal">Horizontal padding</string>
+    <string name="smartspace_padding_vertical">Vertical padding</string>
+    <string name="smartspace_padding_top">Top padding</string>
+    <string name="smartspace_padding_bottom">Bottom padding</string>
+    <string name="smartspace_padding_group">At a Glance padding</string>
+
     <!-- Search providers -->
     <string name="search_provider_app_search">App search</string>
     <string name="search_provider_startpage" translatable="false">Startpage</string>

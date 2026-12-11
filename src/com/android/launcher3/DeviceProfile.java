@@ -341,6 +341,7 @@ public class DeviceProfile {
     private final DeviceProfileOverrides.TextFactors mTextFactors;
     private float allAppsCellHeightMultiplier;
     private final PreferenceManager2 preferenceManager2;
+    private final float mDensity;
 
     /** TODO: Once we fully migrate to staged split, remove "isMultiWindowMode" */
     DeviceProfile(Context context, InvariantDeviceProfile inv, Info info, WindowBounds windowBounds,
@@ -441,6 +442,7 @@ public class DeviceProfile {
 
         edgeMarginPx = res.getDimensionPixelSize(R.dimen.dynamic_grid_edge_margin);
         workspaceContentScale = res.getFloat(R.dimen.workspace_content_scale);
+        mDensity = res.getDisplayMetrics().density;
 
         gridVisualizationPaddingX = res.getDimensionPixelSize(
                 R.dimen.grid_visualization_horizontal_cell_spacing);
@@ -952,11 +954,13 @@ public class DeviceProfile {
             hotseatBarSizePx = Math.max(hotseatIconSizePx, hotseatQsbVisualHeight)
                     + hotseatBarBottomSpacePx + space;
         } else {
+            // When the QSB is replaced by widget space, the search bar is hidden but its
+            // reserved height is kept so a widget can be dropped into the dock.
             hotseatBarSizePx = hotseatIconSizePx
-                    + hotseatQsbSpace
-                    + hotseatQsbVisualHeight
                     + hotseatBarBottomSpacePx
-                    + space;
+                    + space
+                    + hotseatQsbSpace
+                    + hotseatQsbVisualHeight;
         }
         var isHotseatEnabled = PreferenceExtensionsKt.firstBlocking(preferenceManager2.isHotseatEnabled());
         if (!isHotseatEnabled) {
@@ -1846,12 +1850,24 @@ public class DeviceProfile {
         } else {
             // Pad the bottom of the workspace with hotseat bar
             // and leave a bit of space in case a widget go all the way down
-            int paddingBottom = hotseatBarSizePx + workspaceBottomPadding - mInsets.bottom;
+            int customPaddingHorizontal = PreferenceExtensionsKt.firstBlocking(
+                    preferenceManager2.getWorkspacePaddingHorizontal());
+            int customPaddingTop = PreferenceExtensionsKt.firstBlocking(
+                    preferenceManager2.getWorkspacePaddingTop());
+            int customPaddingBottom = PreferenceExtensionsKt.firstBlocking(
+                    preferenceManager2.getWorkspacePaddingBottom());
+            int customPaddingHorizontalPx = Math.round(customPaddingHorizontal * mDensity);
+            int customPaddingTopPx = Math.round(customPaddingTop * mDensity);
+            int customPaddingBottomPx = Math.round(customPaddingBottom * mDensity);
+
+            int paddingBottom = hotseatBarSizePx + workspaceBottomPadding - mInsets.bottom
+                    + customPaddingBottomPx;
             if (!mIsResponsiveGrid) {
                 paddingBottom += workspacePageIndicatorHeight - mWorkspacePageIndicatorOverlapWorkspace;
             }
-            int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx);
-            int paddingSide = desiredWorkspaceHorizontalMarginPx;
+            int paddingTop = workspaceTopPadding + (mIsScalableGrid ? 0 : edgeMarginPx)
+                    + customPaddingTopPx;
+            int paddingSide = desiredWorkspaceHorizontalMarginPx + customPaddingHorizontalPx;
 
             padding.set(paddingSide, paddingTop, paddingSide, paddingBottom);
         }
@@ -2046,8 +2062,18 @@ public class DeviceProfile {
         if (isTaskbarPresent) { // QSB on top or inline
             return hotseatBarBottomSpacePx - (Math.abs(hotseatCellHeightPx - iconSizePx) / 2);
         } else {
-            return hotseatBarSizePx - hotseatCellHeightPx;
+            return hotseatBarSizePx - hotseatCellHeightPx - getHotseatQsbReservedSpacePx();
         }
+    }
+
+    /**
+     * Returns the height reserved for a widget when the dock search bar is replaced by
+     * widget space, so that dropped widgets can span the freed strip.
+     */
+    private int getHotseatQsbReservedSpacePx() {
+        boolean qsbHidden = PreferenceExtensionsKt.firstBlocking(
+                preferenceManager2.getDockSearchBarWidgetSpace());
+        return (qsbHidden && !isQsbInline) ? (hotseatQsbSpace + hotseatQsbVisualHeight) : 0;
     }
 
     /**

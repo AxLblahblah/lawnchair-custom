@@ -105,6 +105,8 @@ import com.android.systemui.shared.recents.model.ThumbnailData
 import com.android.systemui.shared.system.ActivityManagerWrapper
 import com.android.systemui.shared.system.QuickStepContract
 
+import app.lawnchair.preferences.PreferenceManager
+
 /** A task in the Recents view. */
 open class TaskView
 @JvmOverloads
@@ -1101,6 +1103,9 @@ constructor(
     /** Launch of the current task (both live and inactive tasks) with an animation. */
     fun launchTasks(): RunnableList? {
         val recentsView = recentsView ?: return null
+        if (!PreferenceManager.getInstance(context).recentsLiveTile.get()) {
+            return launchTaskAnimated()
+        }
         val remoteTargetHandles = recentsView.mRemoteTargetHandles
         if (!isRunningTask || remoteTargetHandles == null) {
             return launchTaskAnimated()

@@ -31,6 +31,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 import android.window.SplashScreen;
 
+import com.android.launcher3.QuickstepTransitionManager;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.data.ItemInfo;
@@ -72,6 +73,8 @@ public class QuickstepInteractionHandler implements RemoteViews.InteractionHandl
             return true;
         }
         Pair<Intent, ActivityOptions> options = remoteResponse.getLaunchOptions(view);
+        Log.i(TAG, "onInteraction: isActivity=" + pendingIntent.isActivity()
+                + ", creator=" + pendingIntent.getCreatorPackage());
         ActivityOptionsWrapper activityOptions = mLauncher.getAppTransitionManager()
                 .getActivityLaunchOptions(hostView);
         if (!pendingIntent.isActivity()) {
@@ -90,12 +93,14 @@ public class QuickstepInteractionHandler implements RemoteViews.InteractionHandl
                             activityOptions.options.getRemoteAnimationAdapter());
                 }
             } catch (RemoteException e) {
-                // Do nothing.
+                Log.e(TAG, "registerRemoteAnimationForNextActivityStart failed", e);
             }
         }
         try {
             activityOptions.options.setPendingIntentLaunchFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            activityOptions.options.setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_ICON);
+            activityOptions.options.setSplashScreenStyle(QuickstepTransitionManager.sDisableSplashScreen
+                    ? 0 /* SPLASH_SCREEN_STYLE_EMPTY */
+                    : SplashScreen.SPLASH_SCREEN_STYLE_ICON);
             activityOptions.options.setPendingIntentBackgroundActivityStartMode(
                     ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
         } catch (Throwable t) {

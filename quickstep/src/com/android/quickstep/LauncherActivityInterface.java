@@ -56,6 +56,8 @@ import com.android.quickstep.util.LayoutUtils;
 import com.android.quickstep.views.RecentsView;
 import com.android.systemui.plugins.shared.LauncherOverlayManager;
 
+import app.lawnchair.preferences.PreferenceManager;
+
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -289,6 +291,7 @@ public final class LauncherActivityInterface extends
         QuickstepLauncher launcher = getCreatedContainer();
 
         return launcher != null
+                && PreferenceManager.getInstance(launcher).getRecentsLiveTile().get()
                 && launcher.getStateManager().getState() == OVERVIEW
                 && launcher.isStarted()
                 && TopTaskTracker.INSTANCE.get(launcher).getCachedTopTask(false).isHomeTask();

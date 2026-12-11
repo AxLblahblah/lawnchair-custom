@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
+import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.smartspace.SmartspaceViewContainer
 import app.lawnchair.smartspace.model.LawnchairSmartspace
@@ -70,6 +71,38 @@ fun SmartspacePreferences(
                 PreferenceGroup {
                     SmartspaceProviderPreference(
                         adapter = smartspaceModeAdapter,
+                    )
+                }
+
+                val smartspacePrefs = preferenceManager()
+                PreferenceGroup(heading = stringResource(R.string.smartspace_padding_group)) {
+                    SliderPreference(
+                        label = stringResource(R.string.smartspace_padding_horizontal),
+                        adapter = smartspacePrefs.smartspacePaddingHorizontal.getAdapter(),
+                        step = 1,
+                        valueRange = -48..48,
+                        showUnit = "dp",
+                    )
+                    SliderPreference(
+                        label = stringResource(R.string.smartspace_padding_vertical),
+                        adapter = smartspacePrefs.smartspacePaddingVertical.getAdapter(),
+                        step = 1,
+                        valueRange = -48..48,
+                        showUnit = "dp",
+                    )
+                    SliderPreference(
+                        label = stringResource(R.string.smartspace_padding_top),
+                        adapter = smartspacePrefs.smartspacePaddingTop.getAdapter(),
+                        step = 1,
+                        valueRange = -48..48,
+                        showUnit = "dp",
+                    )
+                    SliderPreference(
+                        label = stringResource(R.string.smartspace_padding_bottom),
+                        adapter = smartspacePrefs.smartspacePaddingBottom.getAdapter(),
+                        step = 1,
+                        valueRange = -48..48,
+                        showUnit = "dp",
                     )
                 }
 

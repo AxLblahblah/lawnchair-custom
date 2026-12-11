@@ -45,6 +45,9 @@ import com.android.launcher3.Flags;
 import com.android.launcher3.R;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.util.Themes;
+import com.patrykmichalik.opto.core.PreferenceExtensionsKt;
+
+import app.lawnchair.preferences2.PreferenceManager2;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.BaseDragLayer;
 import com.android.launcher3.views.BaseDragLayer.TouchCompleteListener;
@@ -99,6 +102,20 @@ public class LauncherAppWidgetHostView extends BaseLauncherAppWidgetHostView
 
         if (Themes.getAttrBoolean(context, R.attr.isWorkspaceDarkText)) {
             setOnLightBackground(true);
+        }
+
+        applyWidgetOffset(context);
+    }
+
+    private void applyWidgetOffset(Context context) {
+        PreferenceManager2 prefs2 = PreferenceManager2.getInstance(context);
+        int horizontal = PreferenceExtensionsKt.firstBlocking(prefs2.getWidgetHorizontalOffset());
+        int vertical = PreferenceExtensionsKt.firstBlocking(prefs2.getWidgetVerticalOffset());
+        float density = context.getResources().getDisplayMetrics().density;
+        int horizontalPx = Math.round(horizontal * density);
+        int verticalPx = Math.round(vertical * density);
+        if (horizontalPx != 0 || verticalPx != 0) {
+            setPadding(horizontalPx, verticalPx, horizontalPx, verticalPx);
         }
     }
 

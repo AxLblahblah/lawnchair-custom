@@ -226,6 +226,8 @@ import com.android.wm.shell.common.desktopmode.DesktopModeTransitionSource;
 import com.android.wm.shell.common.pip.IPipAnimationListener;
 import com.android.wm.shell.shared.DesktopModeStatus;
 
+import app.lawnchair.preferences.PreferenceManager;
+
 import kotlin.Unit;
 
 import java.util.ArrayList;
@@ -2509,9 +2511,12 @@ public abstract class RecentsView<CONTAINER_TYPE extends Context & RecentsViewCo
         mTaskListChangeId = -1;
         mFocusedTaskViewId = -1;
 
+        boolean liveTileEnabled = PreferenceManager.getInstance(getContext())
+                .getRecentsLiveTile().get();
         Log.d(TAG, "reset - mEnableDrawingLiveTile: " + mEnableDrawingLiveTile
+                + ", liveTileEnabled: " + liveTileEnabled
                 + ", mRecentsAnimationController: " + mRecentsAnimationController);
-        if (mEnableDrawingLiveTile) {
+        if (mEnableDrawingLiveTile || !liveTileEnabled) {
             if (mRecentsAnimationController != null) {
                 // We owns mRecentsAnimationController, finish it now to clean up.
                 finishRecentsAnimation(true /* toRecents */, null);
@@ -2787,7 +2792,8 @@ public abstract class RecentsView<CONTAINER_TYPE extends Context & RecentsViewCo
         }
 
         setEnableFreeScroll(true);
-        setEnableDrawingLiveTile(mCurrentGestureEndTarget == GestureState.GestureEndTarget.RECENTS);
+        setEnableDrawingLiveTile(PreferenceManager.getInstance(getContext()).getRecentsLiveTile().get()
+                && mCurrentGestureEndTarget == GestureState.GestureEndTarget.RECENTS);
         Log.d(TAG, "onGestureAnimationEnd - mEnableDrawingLiveTile: " + mEnableDrawingLiveTile);
         setRunningTaskHidden(false);
         animateUpTaskIconScale();
