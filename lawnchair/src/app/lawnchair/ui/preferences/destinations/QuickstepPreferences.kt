@@ -118,6 +118,11 @@ fun QuickstepPreferences(
                 adapter = prefs.recentsClearAllShowIcon.getAdapter(),
                 label = stringResource(id = R.string.clear_all_show_icon),
             )
+            SwitchPreference(
+                adapter = prefs.recentsClearAllIconBackground.getAdapter(),
+                label = stringResource(id = R.string.clear_all_icon_background),
+                description = stringResource(id = R.string.clear_all_icon_background_description),
+            )
         }
 
         val overrideWindowCornerRadius by prefs.overrideWindowCornerRadius.observeAsState()

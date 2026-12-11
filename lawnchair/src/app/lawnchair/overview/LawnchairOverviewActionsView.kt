@@ -65,6 +65,7 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         prefs.recentsClearAllMaterialYou.subscribeChanges(this) { updateActionsStyle() }
         prefs.recentsClearAllPillRadius.subscribeChanges(this) { updateActionsStyle() }
         prefs.recentsClearAllShowIcon.subscribeChanges(this) { updateActionsStyle() }
+        prefs.recentsClearAllIconBackground.subscribeChanges(this) { updateActionsStyle() }
 
         updateVisibilities()
     }
@@ -131,10 +132,11 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         }
 
         val accentOption = PreferenceManager2.getInstance(context).accentColor.firstBlocking()
-        val pillColor = if (accentOption is ColorOption.SystemAccent) {
-            ThemedIconDrawable.getColors(context)[1]
-        } else {
-            accentOption.colorPreferenceEntry.lightColor(context)
+        val themedColors = ThemedIconDrawable.getColors(context)
+        val pillColor = when {
+            accentOption !is ColorOption.SystemAccent -> accentOption.colorPreferenceEntry.lightColor(context)
+            prefs.recentsClearAllIconBackground.get() -> themedColors[0]
+            else -> themedColors[1]
         }
         val red = Color.red(pillColor)
         val green = Color.green(pillColor)

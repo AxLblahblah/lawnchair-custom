@@ -703,6 +703,8 @@
     <string name="clear_all_material_you">Material You colored buttons</string>
     <string name="clear_all_pill_radius">Clear All pill radius</string>
     <string name="clear_all_show_icon">Show button icons</string>
+    <string name="clear_all_icon_background">Use icon background color</string>
+    <string name="clear_all_icon_background_description">Uses the darker shade behind themed icons instead of the icon tint</string>
     <string name="live_tile">Live recents</string>
     <string name="live_tile_description">Shows a live preview of the running app in the overview. Turn off to use a static snapshot instead</string>
     <string name="disable_splash_screen">Disable splash screen</string>
