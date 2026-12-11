@@ -700,7 +700,7 @@
     <string name="widget_horizontal_offset">Widget horizontal offset</string>
     <string name="widget_vertical_offset">Widget vertical offset</string>
     <string name="folder_bottom_spacing">Folder bottom spacing</string>
-    <string name="clear_all_material_you">Material You colored</string>
+    <string name="clear_all_material_you">Material You colored buttons</string>
     <string name="clear_all_pill_radius">Clear All pill radius</string>
     <string name="clear_all_show_icon">Show Clear All icon</string>
     <string name="live_tile">Live recents</string>
