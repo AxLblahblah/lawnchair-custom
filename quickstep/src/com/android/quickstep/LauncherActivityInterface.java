@@ -291,7 +291,7 @@ public final class LauncherActivityInterface extends
         QuickstepLauncher launcher = getCreatedContainer();
 
         return launcher != null
-                && PreferenceManager.getInstance(launcher).recentsLiveTile.get()
+                && PreferenceManager.getInstance(launcher).getRecentsLiveTile().get()
                 && launcher.getStateManager().getState() == OVERVIEW
                 && launcher.isStarted()
                 && TopTaskTracker.INSTANCE.get(launcher).getCachedTopTask(false).isHomeTask();

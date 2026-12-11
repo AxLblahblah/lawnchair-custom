@@ -2789,7 +2789,7 @@ public abstract class RecentsView<CONTAINER_TYPE extends Context & RecentsViewCo
         }
 
         setEnableFreeScroll(true);
-        setEnableDrawingLiveTile(PreferenceManager.getInstance(getContext()).recentsLiveTile.get()
+        setEnableDrawingLiveTile(PreferenceManager.getInstance(getContext()).getRecentsLiveTile().get()
                 && mCurrentGestureEndTarget == GestureState.GestureEndTarget.RECENTS);
         Log.d(TAG, "onGestureAnimationEnd - mEnableDrawingLiveTile: " + mEnableDrawingLiveTile);
         setRunningTaskHidden(false);
