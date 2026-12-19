@@ -6,6 +6,7 @@
 -keepattributes InnerClasses, *Annotation*, Signature, SourceFile, LineNumberTable
 -printseeds /tmp/recents-minimal-seeds.txt
 -printusage /tmp/recents-minimal-usage.txt
+-printconfiguration /tmp/recents-minimal-config.txt
 
 -keep class com.android.quickstep.RecentsActivity { *; }
 -keep class com.android.quickstep.TouchInteractionService { *; }
