@@ -468,6 +468,16 @@ dependencies {
     implementation libs.hoko.blur
 
     implementation libs.androidx.window
+
+    minimalCompileOnly libs.smartspacer.sdk
+    minimalCompileOnly libs.chickenhook.restrictionbypass
+}
+
+configurations.configureEach { config ->
+    if (config.name == "minimalImplementation" || config.name == "minimalRuntimeOnly") {
+        exclude group: "com.kieronquinn.smartspacer", module: "sdk-client"
+        exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
+    }
 }
 
 ksp {
