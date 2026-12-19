@@ -83,10 +83,12 @@ public final class OverviewComponentObserver {
         mCurrentHomeIntent = createHomeIntent();
         mMyHomeIntent = new Intent(mCurrentHomeIntent).setPackage(mContext.getPackageName());
         ResolveInfo info = context.getPackageManager().resolveActivity(mMyHomeIntent, 0);
-        ComponentName myHomeComponent =
-                new ComponentName(context.getPackageName(), info.activityInfo.name);
-        mMyHomeIntent.setComponent(myHomeComponent);
-        mConfigChangesMap.append(myHomeComponent.hashCode(), info.activityInfo.configChanges);
+        if (info != null) {
+            ComponentName myHomeComponent =
+                    new ComponentName(context.getPackageName(), info.activityInfo.name);
+            mMyHomeIntent.setComponent(myHomeComponent);
+            mConfigChangesMap.append(myHomeComponent.hashCode(), info.activityInfo.configChanges);
+        }
         mSetupWizardPkg = context.getString(R.string.setup_wizard_pkg);
 
         ComponentName fallbackComponent = new ComponentName(mContext, RecentsActivity.class);
@@ -160,7 +162,9 @@ public final class OverviewComponentObserver {
                 + ", isDefaultHomeNull=" + (defaultHome == null)
                 + ", mIsDefaultHome=" + mIsDefaultHome);
 
-        if (!mIsHomeDisabled && (defaultHome == null || mIsDefaultHome)) {
+        if (!mIsHomeDisabled
+                && !mContext.getResources().getBoolean(R.bool.config_minimal_recents)
+                && (defaultHome == null || mIsDefaultHome)) {
             // User default home is same as out home app. Use Overview integrated in Launcher.
             mActivityInterface = LauncherActivityInterface.INSTANCE;
             mIsHomeAndOverviewSame = true;

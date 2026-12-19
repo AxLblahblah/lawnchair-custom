@@ -253,6 +253,13 @@ android {
             shrinkResources true
             proguardFiles proguardFilesFromAosp + "proguard.pro"
         }
+
+        minimal {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'recents-only/proguard.minimal.txt'
+            resValue("bool", "config_minimal_recents", "true")
+        }
     }
 
     compileOptions {
@@ -345,6 +352,10 @@ android {
             res.srcDirs = ['quickstep/res', 'quickstep/recents_ui_overrides/res']
             java.srcDirs = ['quickstep/src', 'quickstep/recents_ui_overrides/src']
             manifest.srcFile "quickstep/AndroidManifest.xml"
+        }
+
+        minimal {
+            manifest.srcFile "recents-only/AndroidManifest.xml"
         }
     }
 }

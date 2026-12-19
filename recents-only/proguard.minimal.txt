@@ -1,0 +1,20 @@
+-allowaccessmodification
+-dontoptimize
+-dontpreverify
+-dontusemixedcaseclassnames
+-dontskipnonpubliclibraryclasses
+-keepattributes InnerClasses, *Annotation*, Signature, SourceFile, LineNumberTable
+
+-keep class com.android.quickstep.RecentsActivity { *; }
+-keep class com.android.quickstep.TouchInteractionService { *; }
+-keep class app.lawnchair.LawnchairApp { *; }
+
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+
+-dontwarn com.android.wm.shell.**
+-dontwarn android.window.**
+-dontwarn com.android.internal.util.**
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
