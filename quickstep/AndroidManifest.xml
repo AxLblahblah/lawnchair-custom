@@ -86,6 +86,19 @@
              android:enableOnBackInvokedCallback="false"
              android:taskAffinity=""/>
 
+        <activity android:name="app.lawnchair.RecentsOnlyLauncherActivity"
+             android:excludeFromRecents="true"
+             android:launchMode="singleTask"
+             android:clearTaskOnLaunch="true"
+             android:stateNotNeeded="true"
+             android:theme="@style/LauncherTheme"
+             android:screenOrientation="behind"
+             android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+             android:resizeableActivity="true"
+             android:resumeWhilePausing="true"
+             android:enableOnBackInvokedCallback="false"
+             android:taskAffinity=""/>
+
         <!-- Content provider to settings search. The autority should be same as the packageName -->
         <provider android:name="com.android.quickstep.LauncherSearchIndexablesProvider"
              android:authorities="${applicationId}"

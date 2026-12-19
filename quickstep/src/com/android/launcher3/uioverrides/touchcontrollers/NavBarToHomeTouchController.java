@@ -54,6 +54,8 @@ import com.android.quickstep.util.AnimatorControllerWithResistance;
 import com.android.quickstep.util.OverviewToHomeAnim;
 import com.android.quickstep.views.RecentsView;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.util.function.BiConsumer;
 
 /**
@@ -191,6 +193,11 @@ public class NavBarToHomeTouchController implements TouchController,
         boolean success = interpolatedProgress >= SUCCESS_TRANSITION_PROGRESS
                 || (velocity < 0 && fling);
         if (success) {
+            if (mLauncher instanceof RecentsOnlyLauncherActivity) {
+                ((RecentsOnlyLauncherActivity) mLauncher).startDefaultHome();
+                clearState();
+                return;
+            }
             RecentsView recentsView = mLauncher.getOverviewPanel();
             recentsView.switchToScreenshot(null,
                     () -> recentsView.finishRecentsAnimation(true /* toRecents */, null));

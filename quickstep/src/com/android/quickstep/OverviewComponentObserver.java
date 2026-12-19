@@ -42,6 +42,8 @@ import com.android.launcher3.util.SimpleBroadcastReceiver;
 import com.android.quickstep.util.ActiveGestureLog;
 import com.android.systemui.shared.system.PackageManagerWrapper;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -63,7 +65,7 @@ public final class OverviewComponentObserver {
     private final RecentsAnimationDeviceState mDeviceState;
     private final Intent mCurrentHomeIntent;
     private final Intent mMyHomeIntent;
-    private final Intent mFallbackIntent;
+    private final Intent mIntegratedRecentsIntent;
     private final SparseIntArray mConfigChangesMap = new SparseIntArray();
     private final String mSetupWizardPkg;
 
@@ -89,16 +91,18 @@ public final class OverviewComponentObserver {
         mConfigChangesMap.append(myHomeComponent.hashCode(), info.activityInfo.configChanges);
         mSetupWizardPkg = context.getString(R.string.setup_wizard_pkg);
 
-        ComponentName fallbackComponent = new ComponentName(mContext, RecentsActivity.class);
-        mFallbackIntent = new Intent(Intent.ACTION_MAIN)
+        ComponentName integratedRecentsComponent = new ComponentName(
+                mContext, RecentsOnlyLauncherActivity.class);
+        mIntegratedRecentsIntent = new Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_DEFAULT)
-                .setComponent(fallbackComponent)
+                .setComponent(integratedRecentsComponent)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         try {
-            ActivityInfo fallbackInfo = context.getPackageManager().getActivityInfo(
-                    mFallbackIntent.getComponent(), 0 /* flags */);
-            mConfigChangesMap.append(fallbackComponent.hashCode(), fallbackInfo.configChanges);
+            ActivityInfo integratedRecentsInfo = context.getPackageManager().getActivityInfo(
+                    mIntegratedRecentsIntent.getComponent(), 0 /* flags */);
+            mConfigChangesMap.append(
+                    integratedRecentsComponent.hashCode(), integratedRecentsInfo.configChanges);
         } catch (PackageManager.NameNotFoundException ignored) { /* Impossible */ }
 
         mUserPreferenceChangeReceiver.register(mContext, ACTION_PREFERRED_ACTIVITY_CHANGED);
@@ -170,11 +174,9 @@ public final class OverviewComponentObserver {
             // Remove any update listener as we don't care about other packages.
             unregisterOtherHomeAppUpdateReceiver();
         } else {
-            // The default home app is a different launcher. Use the fallback Overview instead.
-
-            mActivityInterface = FallbackActivityInterface.INSTANCE;
+            mActivityInterface = LauncherActivityInterface.INSTANCE;
             mIsHomeAndOverviewSame = false;
-            mOverviewIntent = mFallbackIntent;
+            mOverviewIntent = mIntegratedRecentsIntent;
             mCurrentHomeIntent.setComponent(defaultHome);
 
             // User's default home app can change as a result of package updates of this app (such
@@ -256,6 +258,10 @@ public final class OverviewComponentObserver {
      */
     public boolean isHomeAndOverviewSame() {
         return mIsHomeAndOverviewSame;
+    }
+
+    public boolean isUsingIntegratedRecents() {
+        return mActivityInterface == LauncherActivityInterface.INSTANCE;
     }
 
     /**
