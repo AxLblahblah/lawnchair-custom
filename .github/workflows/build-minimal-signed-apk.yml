@@ -52,5 +52,5 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: lawnchair-qpr2-minimal-signed-apk
-          path: build/outputs/apk/lawnWithQuickstepGithubMinimal/**/*.apk
+          path: build/outputs/apk/**/*.apk
           if-no-files-found: error
