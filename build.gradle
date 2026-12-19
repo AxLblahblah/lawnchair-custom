@@ -262,6 +262,14 @@ android {
             shrinkResources true
             proguardFiles 'recents-only/proguard.minimal.txt'
             resValue("bool", "config_minimal_recents", "true")
+            optimization {
+                keepRules {
+                    ignoreFrom(
+                        "com.kieronquinn.smartspacer:sdk-client",
+                        "com.github.ChickenHook:RestrictionBypass"
+                    )
+                }
+            }
         }
     }
 
@@ -468,18 +476,6 @@ dependencies {
     implementation libs.hoko.blur
 
     implementation libs.androidx.window
-
-    minimalCompileOnly libs.chickenhook.restrictionbypass
-}
-
-configurations.configureEach { config ->
-    if (config.name == "minimalRuntimeOnly" || config.name == "minimalRuntimeClasspath") {
-        exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
-    }
-    if (config.name == "lawnWithQuickstepGithubMinimalRuntimeClasspath") {
-        exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
-        exclude group: "com.kieronquinn.smartspacer", module: "sdk-client"
-    }
 }
 
 ksp {

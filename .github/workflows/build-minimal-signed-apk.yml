@@ -46,12 +46,6 @@ jobs:
           else
             echo "No KEYSTORE secret set - using the committed keystore.properties"
           fi
-      - name: Inspect minimal dependencies
-        run: |
-          for config in minimalImplementation minimalRuntimeOnly lawnWithQuickstepGithubMinimalRuntimeClasspath lawnWithQuickstepGithubMinimalCompileClasspath; do
-            echo "=== $config ==="
-            ./gradlew dependencies --configuration "$config" | grep -Ei 'smartspacer|restrictionbypass|sdk-client' || true
-          done
       - name: Build minimal release APK
         run: ./gradlew assembleLawnWithQuickstepGithubMinimal
       - name: Upload APK artifact
