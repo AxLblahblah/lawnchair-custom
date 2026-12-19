@@ -4,8 +4,8 @@
 -dontusemixedcaseclassnames
 -dontskipnonpubliclibraryclasses
 -keepattributes InnerClasses, *Annotation*, Signature, SourceFile, LineNumberTable
--printseeds build/recents-minimal-seeds.txt
--printusage build/recents-minimal-usage.txt
+-printseeds /tmp/recents-minimal-seeds.txt
+-printusage /tmp/recents-minimal-usage.txt
 
 -keep class com.android.quickstep.RecentsActivity { *; }
 -keep class com.android.quickstep.TouchInteractionService { *; }
