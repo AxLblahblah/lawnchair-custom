@@ -15,10 +15,6 @@
     public static boolean isRecentsEnabled();
 }
 
--keepclassmembers class * implements android.os.Parcelable {
-    public static final ** CREATOR;
-}
-
 -dontwarn com.android.wm.shell.**
 -dontwarn android.window.**
 -dontwarn com.android.internal.util.**
