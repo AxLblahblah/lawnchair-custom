@@ -6,6 +6,7 @@
 -keepattributes InnerClasses, EnclosingMethod, *Annotation*, Signature, SourceFile, LineNumberTable
 
 -keep class com.android.quickstep.RecentsActivity { *; }
+-keep class app.lawnchair.RecentsOnlyLauncherActivity { *; }
 -keep class com.android.quickstep.TouchInteractionService { *; }
 -keep class app.lawnchair.LawnchairApp {
     public void onCreate();

@@ -85,6 +85,19 @@
             android:stateNotNeeded="true"
             android:taskAffinity=""
             android:theme="@style/LauncherTheme" />
+        <activity
+            android:name="app.lawnchair.RecentsOnlyLauncherActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:enableOnBackInvokedCallback="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:resumeWhilePausing="true"
+            android:screenOrientation="behind"
+            android:stateNotNeeded="true"
+            android:taskAffinity=""
+            android:theme="@style/LauncherTheme" />
 
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"

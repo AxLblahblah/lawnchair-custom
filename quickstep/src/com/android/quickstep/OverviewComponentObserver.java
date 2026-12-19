@@ -42,6 +42,8 @@ import com.android.launcher3.util.SimpleBroadcastReceiver;
 import com.android.quickstep.util.ActiveGestureLog;
 import com.android.systemui.shared.system.PackageManagerWrapper;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Objects;
@@ -64,6 +66,7 @@ public final class OverviewComponentObserver {
     private final Intent mCurrentHomeIntent;
     private final Intent mMyHomeIntent;
     private final Intent mFallbackIntent;
+    private final Intent mIntegratedRecentsIntent;
     private final SparseIntArray mConfigChangesMap = new SparseIntArray();
     private final String mSetupWizardPkg;
 
@@ -101,6 +104,20 @@ public final class OverviewComponentObserver {
             ActivityInfo fallbackInfo = context.getPackageManager().getActivityInfo(
                     mFallbackIntent.getComponent(), 0 /* flags */);
             mConfigChangesMap.append(fallbackComponent.hashCode(), fallbackInfo.configChanges);
+        } catch (PackageManager.NameNotFoundException ignored) { /* Impossible */ }
+
+        ComponentName integratedRecentsComponent = new ComponentName(
+                mContext, RecentsOnlyLauncherActivity.class);
+        mIntegratedRecentsIntent = new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_DEFAULT)
+                .setComponent(integratedRecentsComponent)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        try {
+            ActivityInfo integratedRecentsInfo = context.getPackageManager().getActivityInfo(
+                    mIntegratedRecentsIntent.getComponent(), 0 /* flags */);
+            mConfigChangesMap.append(
+                    integratedRecentsComponent.hashCode(), integratedRecentsInfo.configChanges);
         } catch (PackageManager.NameNotFoundException ignored) { /* Impossible */ }
 
         mUserPreferenceChangeReceiver.register(mContext, ACTION_PREFERRED_ACTIVITY_CHANGED);
@@ -141,7 +158,8 @@ public final class OverviewComponentObserver {
         }
 
         mIsHomeDisabled = mDeviceState.isHomeDisabled();
-        mIsDefaultHome = Objects.equals(mMyHomeIntent.getComponent(), defaultHome);
+        mIsDefaultHome = mMyHomeIntent.getComponent() != null
+                && Objects.equals(mMyHomeIntent.getComponent(), defaultHome);
 
         // Set assistant visibility to 0 from launcher's perspective, ensures any elements that
         // launcher made invisible become visible again before the new activity control helper
@@ -162,9 +180,9 @@ public final class OverviewComponentObserver {
                 + ", isDefaultHomeNull=" + (defaultHome == null)
                 + ", mIsDefaultHome=" + mIsDefaultHome);
 
-        if (!mIsHomeDisabled
-                && !mContext.getResources().getBoolean(R.bool.config_minimal_recents)
-                && (defaultHome == null || mIsDefaultHome)) {
+        final boolean isMinimalRecents =
+                mContext.getResources().getBoolean(R.bool.config_minimal_recents);
+        if (!mIsHomeDisabled && !isMinimalRecents && (defaultHome == null || mIsDefaultHome)) {
             // User default home is same as out home app. Use Overview integrated in Launcher.
             mActivityInterface = LauncherActivityInterface.INSTANCE;
             mIsHomeAndOverviewSame = true;
@@ -176,9 +194,14 @@ public final class OverviewComponentObserver {
         } else {
             // The default home app is a different launcher. Use the fallback Overview instead.
 
-            mActivityInterface = FallbackActivityInterface.INSTANCE;
+            if (isMinimalRecents && !mIsHomeDisabled) {
+                mActivityInterface = LauncherActivityInterface.INSTANCE;
+                mOverviewIntent = mIntegratedRecentsIntent;
+            } else {
+                mActivityInterface = FallbackActivityInterface.INSTANCE;
+                mOverviewIntent = mFallbackIntent;
+            }
             mIsHomeAndOverviewSame = false;
-            mOverviewIntent = mFallbackIntent;
             mCurrentHomeIntent.setComponent(defaultHome);
 
             // User's default home app can change as a result of package updates of this app (such
@@ -260,6 +283,10 @@ public final class OverviewComponentObserver {
      */
     public boolean isHomeAndOverviewSame() {
         return mIsHomeAndOverviewSame;
+    }
+
+    public boolean isUsingIntegratedRecents() {
+        return mActivityInterface == LauncherActivityInterface.INSTANCE;
     }
 
     /**

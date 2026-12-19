@@ -55,6 +55,8 @@ import com.android.quickstep.views.RecentsView;
 import com.android.quickstep.views.TaskView;
 import com.android.systemui.shared.system.InputConsumerController;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.util.Collections;
 import java.util.List;
 
@@ -80,6 +82,20 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
             boolean appCanEnterPip,
             RemoteAnimationTarget runningTaskTarget,
             @Nullable TaskView targetTaskView) {
+        if (mContainer instanceof RecentsOnlyLauncherActivity) {
+            return new HomeAnimationFactory() {
+                @Override
+                public AnimatorPlaybackController createActivityAnimationToHome() {
+                    return AnimatorPlaybackController.wrap(new AnimatorSet(), 0);
+                }
+
+                @Override
+                public void playAtomicAnimation(float velocity) {
+                    mContainer.getRootView().post(
+                            () -> ((RecentsOnlyLauncherActivity) mContainer).startDefaultHome());
+                }
+            };
+        }
         if (mContainer == null) {
             mStateCallback.addChangeListener(STATE_LAUNCHER_PRESENT | STATE_HANDLER_INVALIDATED,
                     isPresent -> mRecentsView.startHome());
@@ -304,6 +320,20 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
                 sourceTaskView.getFirstTask().key.getComponent().getPackageName(),
                 UserHandle.of(sourceTaskView.getFirstTask().key.userId),
                 false /* supportsAllAppsState */);
+    }
+
+    @Override
+    protected boolean shouldAnimateHomeWindow() {
+        return !(mContainer instanceof RecentsOnlyLauncherActivity);
+    }
+
+    @Override
+    protected void switchToScreenshot() {
+        if (mContainer instanceof RecentsOnlyLauncherActivity) {
+            mStateCallback.setStateOnUiThread(STATE_SCREENSHOT_CAPTURED);
+        } else {
+            super.switchToScreenshot();
+        }
     }
 
     @Override
