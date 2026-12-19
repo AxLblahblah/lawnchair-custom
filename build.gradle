@@ -473,7 +473,7 @@ dependencies {
 }
 
 configurations.configureEach { config ->
-    if (config.name == "minimalImplementation" || config.name == "minimalRuntimeOnly") {
+    if (config.name == "minimalRuntimeOnly" || config.name == "minimalRuntimeClasspath") {
         exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
     }
 }
