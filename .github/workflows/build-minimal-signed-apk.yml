@@ -54,9 +54,3 @@ jobs:
           name: lawnchair-qpr2-minimal-signed-apk
           path: build/outputs/apk/**/*.apk
           if-no-files-found: error
-      - name: Upload R8 report
-        uses: actions/upload-artifact@v6
-        with:
-          name: lawnchair-minimal-r8-report
-          path: /tmp/recents-minimal-*.txt
-          if-no-files-found: warn
