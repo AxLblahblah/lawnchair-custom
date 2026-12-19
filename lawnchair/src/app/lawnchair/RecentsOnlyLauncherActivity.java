@@ -4,11 +4,10 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import com.android.launcher3.LauncherState;
-import com.android.launcher3.uioverrides.QuickstepLauncher;
 import com.android.quickstep.OverviewComponentObserver;
 import com.android.quickstep.views.RecentsView;
 
-public final class RecentsOnlyLauncherActivity extends QuickstepLauncher {
+public final class RecentsOnlyLauncherActivity extends LawnchairLauncher {
     private static final String TAG = "RecentsOnlyLauncher";
 
     private boolean mHomeStarted;
