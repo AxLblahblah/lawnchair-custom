@@ -27,3 +27,8 @@
 -dontwarn com.skydoves.balloon.**
 -dontwarn libcore.util.**
 -dontwarn dalvik.system.CloseGuard
+-dontwarn android.view.DisplayListCanvas
+-dontwarn android.view.RenderNode
+-dontwarn org.bouncycastle.jsse.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn org.conscrypt.**
