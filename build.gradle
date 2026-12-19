@@ -476,7 +476,8 @@ configurations.configureEach { config ->
     if (config.name == "minimalRuntimeOnly" || config.name == "minimalRuntimeClasspath") {
         exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
     }
-    if (config.name == "minimalRuntimeOnly") {
+    if (config.name == "lawnWithQuickstepGithubMinimalRuntimeClasspath") {
+        exclude group: "com.github.ChickenHook", module: "RestrictionBypass"
         exclude group: "com.kieronquinn.smartspacer", module: "sdk-client"
     }
 }

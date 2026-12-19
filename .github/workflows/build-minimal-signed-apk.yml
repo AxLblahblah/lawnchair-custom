@@ -48,7 +48,7 @@ jobs:
           fi
       - name: Inspect minimal dependencies
         run: |
-          for config in minimalImplementation minimalRuntimeOnly minimalRuntimeClasspath minimalCompileClasspath; do
+          for config in minimalImplementation minimalRuntimeOnly lawnWithQuickstepGithubMinimalRuntimeClasspath lawnWithQuickstepGithubMinimalCompileClasspath; do
             echo "=== $config ==="
             ./gradlew dependencies --configuration "$config" | grep -Ei 'smartspacer|restrictionbypass|sdk-client' || true
           done
