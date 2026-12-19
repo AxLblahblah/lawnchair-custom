@@ -2,13 +2,13 @@ package app.lawnchair;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 
 import com.android.launcher3.LauncherState;
+import com.android.launcher3.uioverrides.QuickstepLauncher;
 import com.android.quickstep.OverviewComponentObserver;
 import com.android.quickstep.views.RecentsView;
 
-public final class RecentsOnlyLauncherActivity extends LawnchairLauncher {
+public final class RecentsOnlyLauncherActivity extends QuickstepLauncher {
     private static final String TAG = "RecentsOnlyLauncher";
 
     private boolean mHomeStarted;
@@ -21,14 +21,13 @@ public final class RecentsOnlyLauncherActivity extends LawnchairLauncher {
 
     @Override
     protected void onNewIntent(Intent intent) {
+        mHomeStarted = false;
         super.onNewIntent(intent);
         showRecentsOnly();
     }
 
     private void showRecentsOnly() {
         getStateManager().goToState(LauncherState.OVERVIEW, false);
-        getWorkspace().setVisibility(View.GONE);
-        getHotseat().setVisibility(View.GONE);
     }
 
     public void startDefaultHome() {

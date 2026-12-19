@@ -219,7 +219,15 @@ public abstract class BaseActivityInterface<STATE_TYPE extends BaseState<STATE_T
             mStartState = mActivity.getStateManager().getState();
         }
 
+        protected boolean shouldInitializeBackgroundState() {
+            return true;
+        }
+
         protected ACTIVITY_TYPE initBackgroundStateUI() {
+            if (!shouldInitializeBackgroundState()) {
+                onInitBackgroundStateUI();
+                return mActivity;
+            }
             STATE_TYPE resetState = mStartState;
             if (mStartState.shouldDisableRestore()) {
                 resetState = mActivity.getStateManager().getRestState();

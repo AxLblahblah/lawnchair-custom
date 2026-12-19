@@ -83,11 +83,16 @@ public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler<
             RemoteAnimationTarget runningTaskTarget,
             @Nullable TaskView targetTaskView) {
         if (mContainer instanceof RecentsOnlyLauncherActivity) {
-            ((RecentsOnlyLauncherActivity) mContainer).startDefaultHome();
             return new HomeAnimationFactory() {
                 @Override
                 public AnimatorPlaybackController createActivityAnimationToHome() {
                     return AnimatorPlaybackController.wrap(new AnimatorSet(), 0);
+                }
+
+                @Override
+                public void playAtomicAnimation(float velocity) {
+                    mContainer.getRootView().post(
+                            () -> ((RecentsOnlyLauncherActivity) mContainer).startDefaultHome());
                 }
             };
         }
