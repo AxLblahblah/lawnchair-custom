@@ -264,10 +264,7 @@ android {
             resValue("bool", "config_minimal_recents", "true")
             optimization {
                 keepRules {
-                    ignoreFrom(
-                        "com.kieronquinn.smartspacer:sdk-client",
-                        "com.github.ChickenHook:RestrictionBypass"
-                    )
+                    ignoreFromAllExternalDependencies(true)
                 }
             }
         }
