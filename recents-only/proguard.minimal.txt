@@ -8,6 +8,9 @@
 -keep class com.android.quickstep.RecentsActivity { *; }
 -keep class app.lawnchair.RecentsOnlyLauncherActivity { *; }
 -keep class com.android.quickstep.TouchInteractionService { *; }
+-keep class ** implements com.android.launcher3.util.ResourceBasedOverride {
+    public <init>(...);
+}
 -keep class app.lawnchair.LawnchairApp {
     public void onCreate();
     public static boolean isRecentsEnabled();
