@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
     <uses-permission android:name="android.permission.CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -28,7 +29,36 @@
         android:label="Recents"
         android:largeHeap="true"
         android:supportsRtl="true"
-        android:theme="@style/LauncherTheme">
+        android:theme="@style/LauncherTheme"
+        tools:replace="android:label,android:largeHeap,android:theme">
+        <receiver android:name="com.android.launcher3.SessionCommitReceiver" tools:node="remove" />
+        <receiver android:name="com.android.launcher3.AppWidgetsRestoredReceiver" tools:node="remove" />
+        <service android:name="com.android.launcher3.notification.NotificationListener" tools:node="remove" />
+        <activity android:name="com.android.launcher3.dragndrop.AddItemActivity" tools:node="remove" />
+        <provider android:name="com.android.launcher3.LauncherProvider" tools:node="remove" />
+        <provider android:name="com.android.launcher3.graphics.GridCustomizationsProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.settings.SettingsActivity" tools:node="remove" />
+        <provider android:name="com.android.launcher3.testing.TestInformationProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher" tools:node="remove" />
+        <activity android:name="app.lawnchair.LawnchairLauncher" tools:node="remove" />
+        <provider android:name="com.android.quickstep.LauncherSearchIndexablesProvider" tools:node="remove" />
+        <provider android:name="androidx.core.content.FileProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.proxy.ProxyActivityStarter" tools:node="remove" />
+        <activity android:name="com.android.quickstep.interaction.GestureSandboxActivity" tools:node="remove" />
+        <activity android:name="com.android.quickstep.interaction.AllSetActivity" tools:node="remove" />
+        <activity android:name="com.android.launcher3.WidgetPickerActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.ui.preferences.PreferenceActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.BlankActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.smartspace.SmartspacePreferencesShortcut" tools:node="remove" />
+        <receiver android:name="app.lawnchair.gestures.handlers.SleepMethodDeviceAdmin$SleepDeviceAdmin" tools:node="remove" />
+        <service android:name="app.lawnchair.LawnchairAccessibilityService" tools:node="remove" />
+        <provider android:name="app.lawnchair.bugreport.FileProvider" tools:node="remove" />
+        <provider android:name="app.lawnchair.search.LawnchairRecentSuggestionProvider" tools:node="remove" />
+        <receiver android:name="app.lawnchair.bugreport.BugReportReceiver" tools:node="remove" />
+        <service android:name="app.lawnchair.bugreport.UploaderService" tools:node="remove" />
+        <receiver android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider" tools:node="remove" />
+        <provider android:name="org.chickenhook.restrictionbypass.BypassProvider" tools:node="remove" />
+        <provider android:name="androidx.startup.InitializationProvider" tools:node="remove" />
         <service
             android:name="com.android.quickstep.TouchInteractionService"
             android:directBootAware="true"
