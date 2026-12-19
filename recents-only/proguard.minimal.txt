@@ -15,6 +15,7 @@
     public void onCreate();
     public static boolean isRecentsEnabled();
 }
+-keep class org.chickenhook.restrictionbypass.** { *; }
 
 -keepclassmembers class * implements android.os.Parcelable {
     public static final ** CREATOR;

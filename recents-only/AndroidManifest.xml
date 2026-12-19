@@ -57,7 +57,6 @@
         <receiver android:name="app.lawnchair.bugreport.BugReportReceiver" tools:node="remove" />
         <service android:name="app.lawnchair.bugreport.UploaderService" tools:node="remove" />
         <receiver android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider" tools:node="remove" />
-        <provider android:name="org.chickenhook.restrictionbypass.BypassProvider" tools:node="remove" />
         <provider android:name="androidx.startup.InitializationProvider" tools:node="remove" />
         <activity android:name="androidx.slice.compat.SlicePermissionActivity" tools:node="remove" />
         <service android:name="androidx.room.MultiInstanceInvalidationService" tools:node="remove" />
