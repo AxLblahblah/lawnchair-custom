@@ -260,7 +260,7 @@ android {
         minimal {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'recents-only/proguard.minimal.txt'
+            proguardFiles 'recents-only/proguard.minimal.txt'
             resValue("bool", "config_minimal_recents", "true")
         }
     }
