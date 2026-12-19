@@ -56,6 +56,8 @@ import com.android.quickstep.util.LayoutUtils;
 import com.android.quickstep.views.RecentsView;
 import com.android.systemui.plugins.shared.LauncherOverlayManager;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -244,6 +246,11 @@ public final class LauncherActivityInterface extends
 
     @Override
     public void onExitOverview(RotationTouchHelper deviceState, Runnable exitRunnable) {
+        if (getCreatedContainer() instanceof RecentsOnlyLauncherActivity) {
+            exitRunnable.run();
+            notifyRecentsOfOrientation(deviceState);
+            return;
+        }
         final StateManager<LauncherState, Launcher> stateManager = getCreatedContainer().getStateManager();
         stateManager.addStateListener(
                 new StateManager.StateListener<LauncherState>() {
@@ -384,7 +391,8 @@ public final class LauncherActivityInterface extends
                 return ALL_APPS;
             case HOME:
             default:
-                return NORMAL;
+                return getCreatedContainer() instanceof RecentsOnlyLauncherActivity
+                        ? OVERVIEW : NORMAL;
         }
     }
 }

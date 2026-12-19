@@ -1394,15 +1394,16 @@ public class TouchInteractionService extends Service {
     }
 
     public AbsSwipeUpHandler.Factory getSwipeUpHandlerFactory() {
-        return !mOverviewComponentObserver.isHomeAndOverviewSame()
-                ? mFallbackSwipeHandlerFactory : mLauncherSwipeHandlerFactory;
+        return mOverviewComponentObserver.isUsingIntegratedRecents()
+                ? mLauncherSwipeHandlerFactory : mFallbackSwipeHandlerFactory;
     }
 
     private InputConsumer createOtherActivityInputConsumer(GestureState gestureState,
                                                            MotionEvent event) {
 
         final AbsSwipeUpHandler.Factory factory = getSwipeUpHandlerFactory();
-        final boolean shouldDefer = !mOverviewComponentObserver.isHomeAndOverviewSame()
+        final boolean shouldDefer = (!mOverviewComponentObserver.isHomeAndOverviewSame()
+                && !mOverviewComponentObserver.isUsingIntegratedRecents())
                 || gestureState.getContainerInterface().deferStartingActivity(mDeviceState, event);
         final boolean disableHorizontalSwipe = mDeviceState.isInExclusionRegion(event);
         return new OtherActivityInputConsumer(this, mDeviceState, mTaskAnimationManager,
@@ -1527,7 +1528,8 @@ public class TouchInteractionService extends Service {
             return;
         }
 
-        if (mDeviceState.isButtonNavMode() && !mOverviewComponentObserver.isHomeAndOverviewSame()) {
+        if (mDeviceState.isButtonNavMode() && !mOverviewComponentObserver.isHomeAndOverviewSame()
+                && !mOverviewComponentObserver.isUsingIntegratedRecents()) {
             // Prevent the overview from being started before the real home on first boot.
             return;
         }

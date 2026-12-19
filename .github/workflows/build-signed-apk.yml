@@ -39,6 +39,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: lawnchair-15-beta3-signed-apk
+          name: lawnchair-15-beta4-signed-apk
           path: build/outputs/apk/**/*.apk
           if-no-files-found: error

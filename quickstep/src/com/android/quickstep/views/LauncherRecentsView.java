@@ -58,6 +58,7 @@ import com.android.quickstep.SystemUiProxy;
 import com.android.quickstep.util.SplitSelectStateController;
 import com.android.systemui.shared.recents.model.Task;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
 import kotlin.Unit;
 
 /**
@@ -90,6 +91,10 @@ public class LauncherRecentsView extends RecentsView<QuickstepLauncher, Launcher
 
     @Override
     protected void handleStartHome(boolean animated) {
+        if (mContainer instanceof RecentsOnlyLauncherActivity) {
+            ((RecentsOnlyLauncherActivity) mContainer).startDefaultHome();
+            return;
+        }
         StateManager stateManager = getStateManager();
         animated &= stateManager.shouldAnimateStateChange();
         stateManager.goToState(NORMAL, animated);
