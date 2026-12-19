@@ -264,6 +264,7 @@ android {
             resValue("bool", "config_minimal_recents", "true")
             optimization {
                 keepRules {
+                    includeDefault = false
                     ignoreFromAllExternalDependencies(true)
                 }
             }
