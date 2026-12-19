@@ -8,8 +8,17 @@
 -printusage /tmp/recents-minimal-usage.txt
 -printconfiguration /tmp/recents-minimal-config.txt
 
--keep class com.android.quickstep.RecentsActivity { *; }
--keep class com.android.quickstep.TouchInteractionService { *; }
+-keep class com.android.quickstep.RecentsActivity {
+    public <init>();
+    public void on*(...);
+    protected void on*(...);
+}
+-keep class com.android.quickstep.TouchInteractionService {
+    public <init>();
+    public void on*(...);
+    protected void on*(...);
+}
+-keep class com.android.quickstep.TouchInteractionService$TISBinder { *; }
 -keep class app.lawnchair.LawnchairApp {
     public void onCreate();
     public static boolean isRecentsEnabled();
