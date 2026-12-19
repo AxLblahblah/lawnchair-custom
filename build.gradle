@@ -35,6 +35,9 @@ allprojects {
                 targetSdk 35
                 vectorDrawables.useSupportLibrary = true
             }
+            buildTypes {
+                maybeCreate("minimal")
+            }
             lint {
                 abortOnError true
                 checkReleaseBuilds false
