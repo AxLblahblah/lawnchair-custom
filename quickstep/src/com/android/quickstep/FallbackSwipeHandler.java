@@ -28,6 +28,7 @@ import static com.android.launcher3.GestureNavContract.EXTRA_REMOTE_CALLBACK;
 import static com.android.launcher3.anim.AnimatorListeners.forEndCallback;
 import static com.android.quickstep.OverviewComponentObserver.startHomeIntentSafely;
 
+import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
@@ -57,6 +58,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.DeviceProfile;
+import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.AnimatedFloat;
 import com.android.launcher3.anim.AnimatorPlaybackController;
@@ -145,6 +147,15 @@ public class FallbackSwipeHandler extends
         builder.setShow();
     }
 
+    private boolean isMinimalRecents() {
+        return mContext.getResources().getBoolean(R.bool.config_minimal_recents);
+    }
+
+    @Override
+    protected boolean shouldAnimateHomeWindow() {
+        return !isMinimalRecents();
+    }
+
     @Override
     protected HomeAnimationFactory createHomeAnimationFactory(
             List<IBinder> launchCookies,
@@ -154,6 +165,21 @@ public class FallbackSwipeHandler extends
             RemoteAnimationTarget runningTaskTarget,
             @Nullable TaskView targetTaskView) {
         mAppCanEnterPip = appCanEnterPip;
+        if (isMinimalRecents()) {
+            return new HomeAnimationFactory() {
+                @Override
+                public AnimatorPlaybackController createActivityAnimationToHome() {
+                    return AnimatorPlaybackController.wrap(new AnimatorSet(), 0);
+                }
+
+                @Override
+                public void playAtomicAnimation(float velocity) {
+                    new Handler(Looper.getMainLooper()).post(() -> startHomeIntentSafely(
+                            mContext, new Intent(mGestureState.getHomeIntent()), null,
+                            "FallbackSwipeHandler-minimal-home"));
+                }
+            };
+        }
         if (appCanEnterPip) {
             return new FallbackPipToHomeAnimationFactory();
         }
@@ -188,6 +214,15 @@ public class FallbackSwipeHandler extends
 
     @Override
     protected void finishRecentsControllerToHome(Runnable callback) {
+        if (isMinimalRecents()) {
+            mRecentsView.cleanupRemoteTargets();
+            if (mRecentsAnimationController != null) {
+                mRecentsAnimationController.finish(true, callback, false);
+            } else {
+                callback.run();
+            }
+            return;
+        }
         final Runnable recentsCallback;
         if (mAppCanEnterPip) {
             // Make sure Launcher is resumed after auto-enter-pip transition to actually trigger
@@ -207,7 +242,7 @@ public class FallbackSwipeHandler extends
 
     @Override
     protected void switchToScreenshot() {
-        if (mRunningOverHome) {
+        if (isMinimalRecents() || mRunningOverHome) {
             // When the current task is home, then we don't need to capture anything
             mStateCallback.setStateOnUiThread(STATE_SCREENSHOT_CAPTURED);
         } else {

@@ -56,6 +56,8 @@ import com.android.quickstep.util.LayoutUtils;
 import com.android.quickstep.views.RecentsView;
 import com.android.systemui.plugins.shared.LauncherOverlayManager;
 
+import app.lawnchair.RecentsOnlyLauncherActivity;
+
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -89,16 +91,18 @@ public final class LauncherActivityInterface extends
         if (launcher == null) {
             return;
         }
-        // When going to home, the state animator we use has SKIP_OVERVIEW because we
-        // assume that
-        // setRecentsAttachedToAppWindow() will handle animating Overview instead. Thus,
-        // at the end
-        // of the animation, we should ensure recents is at the correct position for
-        // NORMAL state.
-        // For example, when doing a long swipe to home, RecentsView may be scaled down.
-        // This is
-        // relatively expensive, so do it on the next frame instead of critical path.
-        MAIN_EXECUTOR.getHandler().post(launcher.getStateManager()::reapplyState);
+        if (!(launcher instanceof RecentsOnlyLauncherActivity)) {
+            // When going to home, the state animator we use has SKIP_OVERVIEW because we
+            // assume that
+            // setRecentsAttachedToAppWindow() will handle animating Overview instead. Thus,
+            // at the end
+            // of the animation, we should ensure recents is at the correct position for
+            // NORMAL state.
+            // For example, when doing a long swipe to home, RecentsView may be scaled down.
+            // This is
+            // relatively expensive, so do it on the next frame instead of critical path.
+            MAIN_EXECUTOR.getHandler().post(launcher.getStateManager()::reapplyState);
+        }
 
         launcher.getRootView().setForceHideBackArrow(false);
         notifyRecentsOfOrientation(deviceState.getRotationTouchHelper());
@@ -117,6 +121,15 @@ public final class LauncherActivityInterface extends
     public AnimationFactory prepareRecentsUI(RecentsAnimationDeviceState deviceState,
             boolean activityVisible, Consumer<AnimatorControllerWithResistance> callback) {
         notifyRecentsOfOrientation(deviceState.getRotationTouchHelper());
+        QuickstepLauncher createdLauncher = getCreatedContainer();
+        if (createdLauncher instanceof RecentsOnlyLauncherActivity) {
+            return new DefaultAnimationFactory(callback) {
+                @Override
+                protected boolean shouldInitializeBackgroundState() {
+                    return false;
+                }
+            };
+        }
         DefaultAnimationFactory factory = new DefaultAnimationFactory(callback) {
             @Override
             protected void createBackgroundToOverviewAnim(QuickstepLauncher activity,
@@ -244,6 +257,11 @@ public final class LauncherActivityInterface extends
 
     @Override
     public void onExitOverview(RotationTouchHelper deviceState, Runnable exitRunnable) {
+        if (getCreatedContainer() instanceof RecentsOnlyLauncherActivity) {
+            exitRunnable.run();
+            notifyRecentsOfOrientation(deviceState);
+            return;
+        }
         final StateManager<LauncherState, Launcher> stateManager = getCreatedContainer().getStateManager();
         stateManager.addStateListener(
                 new StateManager.StateListener<LauncherState>() {
@@ -331,6 +349,9 @@ public final class LauncherActivityInterface extends
     @Override
     public @Nullable Animator getParallelAnimationToLauncher(GestureEndTarget endTarget,
             long duration, RecentsAnimationCallbacks callbacks) {
+        if (getCreatedContainer() instanceof RecentsOnlyLauncherActivity) {
+            return null;
+        }
         LauncherTaskbarUIController uiController = getTaskbarController();
         Animator superAnimator = super.getParallelAnimationToLauncher(
                 endTarget, duration, callbacks);
@@ -384,7 +405,8 @@ public final class LauncherActivityInterface extends
                 return ALL_APPS;
             case HOME:
             default:
-                return NORMAL;
+                return getCreatedContainer() instanceof RecentsOnlyLauncherActivity
+                        ? OVERVIEW : NORMAL;
         }
     }
 }

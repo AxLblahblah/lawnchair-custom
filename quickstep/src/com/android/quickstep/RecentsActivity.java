@@ -446,6 +446,11 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
     }
 
     public void startHome() {
+        if (getResources().getBoolean(R.bool.config_minimal_recents)) {
+            getOverviewPanel().finishRecentsAnimation(true, null);
+            startHomeIntentSafely(this, null, TAG);
+            return;
+        }
         RecentsView recentsView = getOverviewPanel();
         recentsView.switchToScreenshot(() -> recentsView.finishRecentsAnimation(true,
                 this::startHomeInternal));

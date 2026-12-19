@@ -1509,6 +1509,10 @@ public abstract class AbsSwipeUpHandler<T extends RecentsViewContainer,
                 interpolator, target, velocityPxPerMs));
     }
 
+    protected boolean shouldAnimateHomeWindow() {
+        return true;
+    }
+
     protected abstract HomeAnimationFactory createHomeAnimationFactory(
             List<IBinder> launchCookies,
             long duration,
@@ -1644,21 +1648,25 @@ public abstract class AbsSwipeUpHandler<T extends RecentsViewContainer,
                     mSwipePipToHomeReleaseCheck.setCanRelease(true);
                     mSwipePipToHomeReleaseCheck = null;
                 }
-                windowAnim = createWindowAnimationToHome(start, homeAnimFactory);
-
-                windowAnim[0].addAnimatorListener(new AnimationSuccessListener() {
-                    @Override
-                    public void onAnimationSuccess(Animator animator) {
-                        if (mRecentsAnimationController == null) {
-                            // If the recents animation is interrupted, we still end the running
-                            // animation (not canceled) so this is still called. In that case,
-                            // we can skip doing any future work here for the current gesture.
-                            return;
+                if (shouldAnimateHomeWindow()) {
+                    windowAnim = createWindowAnimationToHome(start, homeAnimFactory);
+                    windowAnim[0].addAnimatorListener(new AnimationSuccessListener() {
+                        @Override
+                        public void onAnimationSuccess(Animator animator) {
+                            if (mRecentsAnimationController == null) {
+                                // If the recents animation is interrupted, we still end the running
+                                // animation (not canceled) so this is still called. In that case,
+                                // we can skip doing any future work here for the current gesture.
+                                return;
+                            }
+                            // Finalize the state and notify of the change
+                            mGestureState.setState(STATE_END_TARGET_ANIMATION_FINISHED);
                         }
-                        // Finalize the state and notify of the change
-                        mGestureState.setState(STATE_END_TARGET_ANIMATION_FINISHED);
-                    }
-                });
+                    });
+                } else {
+                    windowAnim = new RectFSpringAnim[0];
+                    mGestureState.setState(STATE_END_TARGET_ANIMATION_FINISHED);
+                }
             }
             mRunningWindowAnim = new RunningWindowAnim[windowAnim.length];
             for (int i = 0, windowAnimLength = windowAnim.length; i < windowAnimLength; i++) {

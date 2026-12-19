@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
+    <uses-permission android:name="android.permission.CONTROL_REMOTE_APP_TRANSITION_ANIMATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+    <uses-permission android:name="android.permission.REMOVE_TASKS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.MANAGE_ACTIVITY_TASKS" />
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+    <uses-permission android:name="android.permission.STATUS_BAR" />
+    <uses-permission android:name="android.permission.STATUS_BAR_SERVICE" />
+    <uses-permission android:name="android.permission.STOP_APP_SWITCHES" />
+    <uses-permission android:name="android.permission.SET_ORIENTATION" />
+    <uses-permission android:name="android.permission.READ_FRAME_BUFFER" />
+    <uses-permission android:name="android.permission.MANAGE_ACCESSIBILITY" />
+    <uses-permission android:name="android.permission.MONITOR_INPUT" />
+    <uses-permission android:name="android.permission.ALLOW_SLIPPERY_TOUCHES" />
+    <uses-permission android:name="android.permission.ACCESS_SHORTCUTS" />
+    <uses-permission android:name="android.permission.SYSTEM_APPLICATION_OVERLAY" />
+
+    <application
+        android:name="app.lawnchair.LawnchairApp"
+        android:allowBackup="false"
+        android:hardwareAccelerated="true"
+        android:icon="@drawable/ic_launcher_home"
+        android:label="Recents"
+        android:largeHeap="true"
+        android:supportsRtl="true"
+        android:theme="@style/LauncherTheme"
+        tools:replace="android:label,android:largeHeap,android:theme">
+        <provider
+            android:name="org.chickenhook.restrictionbypass.BypassProvider"
+            android:authorities="${applicationId}.restrictionbypass"
+            android:enabled="true"
+            android:exported="false"
+            tools:node="merge" />
+        <receiver android:name="com.android.launcher3.SessionCommitReceiver" tools:node="remove" />
+        <receiver android:name="com.android.launcher3.AppWidgetsRestoredReceiver" tools:node="remove" />
+        <service android:name="com.android.launcher3.notification.NotificationListener" tools:node="remove" />
+        <activity android:name="com.android.launcher3.dragndrop.AddItemActivity" tools:node="remove" />
+        <provider android:name="com.android.launcher3.LauncherProvider" tools:node="remove" />
+        <provider android:name="com.android.launcher3.graphics.GridCustomizationsProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.settings.SettingsActivity" tools:node="remove" />
+        <provider android:name="com.android.launcher3.testing.TestInformationProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher" tools:node="remove" />
+        <activity android:name="app.lawnchair.LawnchairLauncher" tools:node="remove" />
+        <provider android:name="com.android.quickstep.LauncherSearchIndexablesProvider" tools:node="remove" />
+        <provider android:name="androidx.core.content.FileProvider" tools:node="remove" />
+        <activity android:name="com.android.launcher3.proxy.ProxyActivityStarter" tools:node="remove" />
+        <activity android:name="com.android.quickstep.interaction.GestureSandboxActivity" tools:node="remove" />
+        <activity android:name="com.android.quickstep.interaction.AllSetActivity" tools:node="remove" />
+        <activity android:name="com.android.launcher3.WidgetPickerActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.ui.preferences.PreferenceActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.BlankActivity" tools:node="remove" />
+        <activity android:name="app.lawnchair.smartspace.SmartspacePreferencesShortcut" tools:node="remove" />
+        <receiver android:name="app.lawnchair.gestures.handlers.SleepMethodDeviceAdmin$SleepDeviceAdmin" tools:node="remove" />
+        <service android:name="app.lawnchair.LawnchairAccessibilityService" tools:node="remove" />
+        <provider android:name="app.lawnchair.bugreport.FileProvider" tools:node="remove" />
+        <provider android:name="app.lawnchair.search.LawnchairRecentSuggestionProvider" tools:node="remove" />
+        <receiver android:name="app.lawnchair.bugreport.BugReportReceiver" tools:node="remove" />
+        <service android:name="app.lawnchair.bugreport.UploaderService" tools:node="remove" />
+        <receiver android:name="app.lawnchair.smartspace.SmartspaceAppWidgetProvider" tools:node="remove" />
+        <provider android:name="androidx.startup.InitializationProvider" tools:node="remove" />
+        <activity android:name="androidx.slice.compat.SlicePermissionActivity" tools:node="remove" />
+        <service android:name="androidx.room.MultiInstanceInvalidationService" tools:node="remove" />
+        <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" tools:node="remove" />
+        <service
+            android:name="com.android.quickstep.TouchInteractionService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="android.intent.action.QUICKSTEP_SERVICE" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name="com.android.quickstep.RecentsActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:enableOnBackInvokedCallback="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:resumeWhilePausing="true"
+            android:screenOrientation="behind"
+            android:stateNotNeeded="true"
+            android:taskAffinity=""
+            android:theme="@style/LauncherTheme" />
+        <activity
+            android:name="app.lawnchair.RecentsOnlyLauncherActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="keyboard|keyboardHidden|mcc|mnc|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:enableOnBackInvokedCallback="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:resumeWhilePausing="true"
+            android:screenOrientation="behind"
+            android:stateNotNeeded="true"
+            android:taskAffinity=""
+            android:theme="@style/LauncherTheme" />
+
+        <meta-data
+            android:name="xyz.paphonb.quickstepswitcher.minSdk"
+            android:value="${quickstepMinSdk}" />
+        <meta-data
+            android:name="xyz.paphonb.quickstepswitcher.maxSdk"
+            android:value="${quickstepMaxSdk}" />
+    </application>
+</manifest>

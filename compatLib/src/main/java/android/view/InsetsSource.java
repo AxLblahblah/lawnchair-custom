@@ -492,9 +492,16 @@ public class InsetsSource implements Parcelable {
         // owner takes top 16 bits;
         // index takes 11 bits since the 6th bit;
         // type takes bottom 5 bits.
-        return ((System.identityHashCode(owner) % (1 << 16)) << 16)
-                + (index << 5)
-                + WindowInsets.Type.indexOf(type);
+        return ((System.identityHashCode(owner) % (1 << 16)) << 16) + (index << 5) + indexOf(type);
+    }
+
+    private static int indexOf(int type) {
+        int index = Integer.numberOfTrailingZeros(type);
+        if (type <= 0 || (type & (type - 1)) != 0 || index > 9) {
+            throw new IllegalArgumentException(
+                    "type needs to be >= FIRST and <= LAST, type=" + type);
+        }
+        return index;
     }
 
     /**

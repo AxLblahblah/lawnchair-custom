@@ -1,0 +1,36 @@
+-allowaccessmodification
+-dontoptimize
+-dontpreverify
+-dontusemixedcaseclassnames
+-dontskipnonpubliclibraryclasses
+-keepattributes InnerClasses, EnclosingMethod, *Annotation*, Signature, SourceFile, LineNumberTable
+
+-keep class com.android.quickstep.RecentsActivity { *; }
+-keep class app.lawnchair.RecentsOnlyLauncherActivity { *; }
+-keep class com.android.quickstep.TouchInteractionService { *; }
+-keep class ** implements com.android.launcher3.util.ResourceBasedOverride {
+    public <init>(...);
+}
+-keep class app.lawnchair.LawnchairApp {
+    public void onCreate();
+    public static boolean isRecentsEnabled();
+}
+-keep class org.chickenhook.restrictionbypass.** { *; }
+
+-keepclassmembers class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+
+-dontwarn com.android.wm.shell.**
+-dontwarn android.window.**
+-dontwarn com.android.internal.util.**
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
+-dontwarn com.skydoves.balloon.**
+-dontwarn libcore.util.**
+-dontwarn dalvik.system.CloseGuard
+-dontwarn android.view.DisplayListCanvas
+-dontwarn android.view.RenderNode
+-dontwarn org.bouncycastle.jsse.**
+-dontwarn org.codehaus.mojo.animal_sniffer.**
+-dontwarn org.conscrypt.**

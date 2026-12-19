@@ -1394,8 +1394,8 @@ public class TouchInteractionService extends Service {
     }
 
     public AbsSwipeUpHandler.Factory getSwipeUpHandlerFactory() {
-        return !mOverviewComponentObserver.isHomeAndOverviewSame()
-                ? mFallbackSwipeHandlerFactory : mLauncherSwipeHandlerFactory;
+        return mOverviewComponentObserver.isUsingIntegratedRecents()
+                ? mLauncherSwipeHandlerFactory : mFallbackSwipeHandlerFactory;
     }
 
     private InputConsumer createOtherActivityInputConsumer(GestureState gestureState,

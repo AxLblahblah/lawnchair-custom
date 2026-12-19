@@ -1,0 +1,56 @@
+name: Build minimal signed APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vibe/minimal-recents-provider-8ea393
+  pull_request:
+    branches:
+      - lawnchair-15-beta3
+    paths:
+      - 'recents-only/**'
+      - 'build.gradle'
+      - 'res/values/config.xml'
+      - 'quickstep/src/com/android/quickstep/AbsSwipeUpHandler.java'
+      - 'quickstep/src/com/android/quickstep/FallbackSwipeHandler.java'
+      - 'quickstep/src/com/android/quickstep/OverviewComponentObserver.java'
+      - 'quickstep/src/com/android/quickstep/RecentsActivity.java'
+      - '.github/workflows/build-minimal-signed-apk.yml'
+
+jobs:
+  build-minimal-signed-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Write signing info
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD" > keystore.properties
+            printf 'keyAlias=%s\n' "$KEY_ALIAS" >> keystore.properties
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD" >> keystore.properties
+            printf 'storeFile=%s/key.jks\n' "$GITHUB_WORKSPACE" >> keystore.properties
+            printf '%s' "$KEYSTORE" | base64 --decode > "$GITHUB_WORKSPACE/key.jks"
+          else
+            echo "No KEYSTORE secret set - using the committed keystore.properties"
+          fi
+      - name: Build minimal release APK
+        run: ./gradlew assembleLawnWithQuickstepGithubMinimal
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: lawnchair-qpr2-minimal-signed-apk
+          path: build/outputs/apk/**/*.apk
+          if-no-files-found: error
