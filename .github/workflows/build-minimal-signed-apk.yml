@@ -47,10 +47,10 @@ jobs:
             echo "No KEYSTORE secret set - using the committed keystore.properties"
           fi
       - name: Build minimal release APK
-        run: ./gradlew assembleLawnWithQuickstepGithubMinimalRelease
+        run: ./gradlew assembleLawnWithQuickstepGithubMinimal
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
           name: lawnchair-qpr2-minimal-signed-apk
-          path: build/outputs/apk/lawnWithQuickstepGithubMinimal/release/*.apk
+          path: build/outputs/apk/lawnWithQuickstepGithubMinimal/**/*.apk
           if-no-files-found: error
