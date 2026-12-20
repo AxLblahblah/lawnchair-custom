@@ -1,5 +1,5 @@
 id=smartlauncher_oom_guard
 name=Smart Launcher OOM Guard
-version=1.1.0
-versionCode=101
-description=Protects and restarts ginlemon.flowerfree when its process is killed
+version=1.1.1
+versionCode=102
+description=Reduces low-memory kills for ginlemon.flowerfree without relaunching it
