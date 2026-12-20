@@ -1,6 +1,10 @@
 # Smart Launcher OOM Guard
 
-A Magisk module that sets `oom_score_adj` to `-800` for every running `ginlemon.flowerfree` process. It checks every five seconds so newly started processes are covered too.
+A Magisk module that sets `oom_score_adj` to `-1000` for every running `ginlemon.flowerfree` process. It checks every five seconds so newly started processes are covered too.
+
+## Watchdog
+
+If Smart Launcher was running and its process disappears, the module tries to relaunch it with Android's `monkey` command. It does not launch Smart Launcher at boot, and restart attempts have a 60-second cooldown.
 
 ## Build
 
@@ -27,8 +31,8 @@ pidof ginlemon.flowerfree
 cat /proc/<pid>/oom_score_adj
 ```
 
-Replace `<pid>` with a PID printed by `pidof`. The expected value is `-800`.
+Replace `<pid>` with a PID printed by `pidof`. The expected value is `-1000`.
 
 ## Limitations
 
-This module only influences the kernel's out-of-memory killer. It cannot prevent force-stops, crashes, OEM task killer policies, or user-initiated removal from recents. Android may also reset the value when a process changes state, which is why the module reapplies it continuously.
+This module cannot guarantee that Smart Launcher will never be killed. Force-stops, crashes, OEM task killer policies, background-start restrictions, and user-initiated removal from recents can still affect it. The watchdog tries to relaunch the app but cannot override every Android restriction.

@@ -24,6 +24,8 @@ jobs:
           unzip -l dist/smart-launcher-oom-guard.zip
           unzip -p dist/smart-launcher-oom-guard.zip module.prop | grep -q '^id=smartlauncher_oom_guard$'
           unzip -p dist/smart-launcher-oom-guard.zip service.sh | grep -q '^PACKAGE=ginlemon.flowerfree$'
+          unzip -p dist/smart-launcher-oom-guard.zip service.sh | grep -q 'echo -1000'
+          unzip -p dist/smart-launcher-oom-guard.zip service.sh | grep -q 'monkey -p'
 
       - uses: actions/upload-artifact@v4
         with:
