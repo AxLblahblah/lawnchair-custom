@@ -1,0 +1,31 @@
+name: magisk-module
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - magisk/**
+      - .github/workflows/magisk-module.yml
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Magisk module
+        run: |
+          mkdir -p dist
+          cd magisk/module
+          zip -r ../../dist/smart-launcher-oom-guard.zip .
+
+      - name: Verify archive
+        run: |
+          unzip -l dist/smart-launcher-oom-guard.zip
+          unzip -p dist/smart-launcher-oom-guard.zip module.prop | grep -q '^id=smartlauncher_oom_guard$'
+          unzip -p dist/smart-launcher-oom-guard.zip service.sh | grep -q '^PACKAGE=ginlemon.flowerfree$'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-launcher-oom-guard
+          path: dist/smart-launcher-oom-guard.zip

@@ -1,0 +1,5 @@
+id=smartlauncher_oom_guard
+name=Smart Launcher OOM Guard
+version=1.0.0
+versionCode=100
+description=Reduces low-memory kills for ginlemon.flowerfree
